@@ -20,6 +20,21 @@ class ProtectionStatusResolverTest {
     }
 
     @Test
+    fun knownPrivateDnsIncompatibilityIsReportedAsDegradedInsteadOfActive() {
+        val snapshot = ProtectionStatusResolver.resolve(
+            serviceRunning = true,
+            serviceStarting = false,
+            lastErrorClass = null,
+            awaitingVpnConsent = false,
+            vpnPreparedBySystem = true,
+            degradedReason = FilterVpnService.DEGRADED_PRIVATE_DNS,
+        )
+
+        assertEquals(ProtectionVisualState.DEGRADED, snapshot.state)
+        assertEquals(FilterVpnService.DEGRADED_PRIVATE_DNS, snapshot.degradedReason)
+    }
+
+    @Test
     fun startingServiceIsReportedWhileTunnelIsInitializing() {
         val snapshot = ProtectionStatusResolver.resolve(
             serviceRunning = false,

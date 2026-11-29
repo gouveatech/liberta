@@ -2,6 +2,9 @@ package br.com.gouveatech.liberta
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import br.com.gouveatech.liberta.databinding.ActivitySettingsBinding
 
@@ -11,6 +14,22 @@ import br.com.gouveatech.liberta.databinding.ActivitySettingsBinding
  */
 class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
+    private val exportDiagnostics = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain"),
+    ) { destination ->
+        if (destination == null) {
+            Toast.makeText(this, R.string.diagnostics_export_cancelled, Toast.LENGTH_SHORT).show()
+        } else {
+            val exported = runCatching {
+                LocalDiagnosticLog(this).exportTo(contentResolver, destination)
+            }.getOrDefault(false)
+            Toast.makeText(
+                this,
+                if (exported) R.string.diagnostics_export_created else R.string.diagnostics_export_failed,
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -19,6 +38,12 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.topBar.tvTopTitle.text = getString(R.string.settings_screen_title)
         binding.topBar.btnTopBack.setOnClickListener { finish() }
+
+        val showDebugVerification = BuildConfig.DEBUG
+        binding.tvSettingsVerificationTitle.visibility =
+            if (showDebugVerification) View.VISIBLE else View.GONE
+        binding.cardSettingsVerification.visibility =
+            if (showDebugVerification) View.VISIBLE else View.GONE
 
         binding.cardSettingsTrusted.setOnClickListener {
             startActivity(Intent(this, TrustedPersonActivity::class.java))
@@ -47,10 +72,13 @@ class SettingsActivity : AppCompatActivity() {
         binding.cardSettingsAbout.setOnClickListener {
             startActivity(Intent(this, AboutActivity::class.java))
         }
+        binding.cardSettingsDiagnostics.setOnClickListener {
+            exportDiagnostics.launch("liberta-diagnostico.txt")
+        }
     }
 
     companion object {
-        private const val TEST_BLOCKED_URL = "https://example.com"
-        private const val TEST_ALLOWED_URL = "https://example.org"
+        private const val TEST_BLOCKED_URL = "https://blocked.example"
+        private const val TEST_ALLOWED_URL = "https://developer.android.com"
     }
 }

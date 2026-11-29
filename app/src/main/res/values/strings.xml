@@ -10,6 +10,11 @@
     <string name="vpn_notification_channel_name">Proteção local do LIBERTA</string>
     <string name="vpn_notification_title">LIBERTA — Proteção ativa</string>
     <string name="vpn_notification_text">Sua vida vale mais. Filtragem local em execução no aparelho.</string>
+    <string name="vpn_notification_starting">Preparando a proteção local.</string>
+    <string name="vpn_notification_private_dns">Atenção: o DNS privado do Android pode limitar as consultas.</string>
+    <string name="vpn_notification_no_network">Sem rede de saída. A proteção está limitada.</string>
+    <string name="vpn_notification_reconnecting">Falha temporária. O LIBERTA tentará recuperar a proteção.</string>
+    <string name="vpn_notification_error">A proteção foi interrompida. Abra o LIBERTA para verificar.</string>
 
     <!-- Navegação e rótulos acessíveis -->
     <string name="cd_back">Voltar</string>
@@ -76,6 +81,10 @@
     <string name="dashboard_status_error_badge">Atenção necessária</string>
     <string name="dashboard_status_error_title">Não foi possível iniciar a proteção</string>
     <string name="dashboard_status_error_desc">O serviço encontrou uma falha ao iniciar (%1$s). Você pode tentar novamente ou conferir as orientações de recuperação.</string>
+    <string name="dashboard_status_degraded_badge">Proteção limitada</string>
+    <string name="dashboard_status_degraded_title">A proteção precisa de atenção</string>
+    <string name="dashboard_status_degraded_private_dns">O DNS privado do Android está ativo. O bloqueio local continua, mas consultas permitidas podem falhar. A proteção completa não pode ser confirmada. Se quiser, revise o DNS privado nas Configurações do Android.</string>
+    <string name="dashboard_status_degraded_no_network">Nenhuma rede de saída está disponível agora. Os endereços bloqueados continuam sendo recusados localmente; consultas permitidas voltarão a funcionar quando uma rede estiver disponível.</string>
 
     <string name="dashboard_btn_activate">Ativar proteção</string>
     <string name="dashboard_btn_deactivate_no_pin">Desativar proteção</string>
@@ -171,6 +180,7 @@
     <string name="deactivation_pending_body">A proteção continua ativa enquanto você passa por este intervalo de reflexão. Se mudou de ideia, você pode cancelar o pedido agora mesmo.</string>
     <string name="deactivation_ready_title">Período de 24 horas concluído</string>
     <string name="deactivation_ready_body">O prazo de espera terminou. Você pode confirmar a desativação da proteção ou cancelar para continuar protegido.</string>
+    <string name="deactivation_ready_validity_format">O prazo venceu. Confirme em até %1$s; depois o pedido expira e será necessário iniciar nova espera.</string>
     <string name="deactivation_clock_note">Transparência: o prazo usa o relógio do aparelho. Alterar a hora do celular, limpar dados do app, forçar parada ou desligar a VPN nas Configurações do Android contorna esta espera local.</string>
     <string name="deactivation_exception_title">Exceção pela pessoa de confiança</string>
     <string name="deactivation_exception_body">Em caso de necessidade imediata, a pessoa de confiança pode autorizar a desativação na hora digitando o PIN.</string>
@@ -193,9 +203,9 @@
     <string name="settings_btn_open_vpn">Abrir Configurações de VPN do Android</string>
 
     <string name="settings_section_verification">Verificação segura do filtro</string>
-    <string name="settings_verification_body">Para conferir se o filtro está funcionando sem acessar nenhum site real de apostas, use os dois endereços reservados para teste abaixo.\n\nObservação: se o navegador estiver com “DNS seguro (DoH)” ligado, ele pode contornar o teste.</string>
-    <string name="settings_btn_test_blocked">Testar bloqueio seguro (example.com)</string>
-    <string name="settings_btn_test_allowed">Testar navegação normal (example.org)</string>
+    <string name="settings_verification_body">Para conferir o filtro sem acessar sites de apostas, este APK de homologação inclui um endereço bloqueado reservado para teste e um endereço oficial de documentação permitido. O endereço bloqueado existe somente na compilação debug.\n\nObservação: DNS seguro (DoH), outra VPN ou redirecionamentos do provedor podem alterar o resultado.</string>
+    <string name="settings_btn_test_blocked">Testar bloqueio seguro (blocked.example)</string>
+    <string name="settings_btn_test_allowed">Testar navegação normal (documentação Android)</string>
     <string name="settings_no_browser">Nenhum navegador disponível para abrir o endereço de teste.</string>
 
     <string name="settings_section_info">Guia e informações</string>
@@ -207,6 +217,11 @@
     <string name="settings_item_privacy_sub">O que fica no aparelho e o que nunca coletamos</string>
     <string name="settings_item_about">Sobre o LIBERTA</string>
     <string name="settings_item_about_sub">Propósito social, versão e base local</string>
+    <string name="settings_item_diagnostics">Diagnóstico local</string>
+    <string name="settings_item_diagnostics_sub">Exportar eventos técnicos sem nomes de sites ou histórico.</string>
+    <string name="diagnostics_export_created">Diagnóstico exportado.</string>
+    <string name="diagnostics_export_failed">Não foi possível exportar o diagnóstico.</string>
+    <string name="diagnostics_export_cancelled">Exportação cancelada.</string>
 
     <!-- Ajuda e recuperação -->
     <string name="help_screen_title">Ajuda e recuperação</string>
@@ -228,9 +243,9 @@
     <string name="privacy_not_collected_title">O que o LIBERTA nunca coleta</string>
     <string name="privacy_not_collected_body">• Não exige cadastro, nome, CPF ou e-mail.\n• Não pede nome, telefone nem contato da pessoa de confiança.\n• Não cria nem envia histórico dos sites que você visita.\n• Não lê o conteúdo de páginas HTTPS, mensagens ou senhas.\n• Não exibe anúncios e não comercializa dados.</string>
     <string name="privacy_local_title">O que fica guardado no seu aparelho</string>
-    <string name="privacy_local_body">• Apenas o estado local da proteção (ativa, desativada ou erro).\n• Se você optar por criar um PIN, apenas um resumo criptográfico com sal aleatório (PBKDF2) e a data de eventual pedido de 24 horas — nunca o PIN em texto.\n• A lista local de domínios vem embarcada no aplicativo e não consulta servidores externos.</string>
+    <string name="privacy_local_body">• Estado local da proteção e registros operacionais limitados a 200 eventos ou 14 dias, sem nomes de domínio, URLs, IPs, mensagens ou histórico de navegação. O arquivo só sai do aparelho se você iniciar uma exportação.\n• Se você optar por criar um PIN, apenas um resumo criptográfico com sal aleatório (PBKDF2), contagem de tentativas e marcadores locais de prazo — nunca o PIN em texto.\n• A lista local de domínios vem embarcada no aplicativo e não consulta servidores externos.</string>
     <string name="privacy_network_title">Como suas consultas de rede circulam</string>
-    <string name="privacy_network_body">Consultas de endereço permitidas seguem pelo protocolo DNS padrão para os servidores da rede em que você já está conectado (sua operadora ou roteador Wi-Fi), da mesma forma que aconteceria sem o filtro.</string>
+    <string name="privacy_network_body">Consultas DNS convencionais permitidas seguem para os servidores da rede em que você já está conectado (sua operadora ou roteador Wi-Fi). O diagnóstico local registra apenas contagens e latências agregadas, sem o nome consultado ou endereço do servidor.</string>
 
     <!-- Sobre o LIBERTA -->
     <string name="about_screen_title">Sobre o LIBERTA</string>
@@ -241,7 +256,7 @@
     <string name="about_blocklist_format">Base local embarcada: versão %1$d (%2$s domínios de fonte aberta + regra histórica bet.br)</string>
     <string name="about_license_note">A lista de terceiros utilizada localmente é preservada com sua licença original (Unlicense) e pode conter falsos positivos ou exigir atualização em futuras versões do aplicativo.</string>
     <string name="about_limits_title">Limites técnicos conhecidos</string>
-    <string name="about_limits_body">O filtro intercepta apenas consultas DNS convencionais UDP/53 (IPv4 e IPv6). DNS por TCP, DoH, DoT (DNS privado), acesso direto por IP, proxy, outra VPN ou desativação pelas Configurações do Android podem contornar a filtragem.</string>
+    <string name="about_limits_body">O filtro intercepta apenas consultas DNS convencionais UDP/53 (IPv4 e IPv6) direcionadas aos endereços locais da VPN. DNS por TCP, DoH, DoT (DNS privado), acesso direto por IP, proxy, outra VPN ou desativação pelas Configurações do Android podem contornar a filtragem. O app não intercepta HTTPS nem promete bloquear esses caminhos.</string>
 
     <!-- Formatação de tempo -->
     <string name="time_remaining_hours_minutes">%1$d h %2$02d min</string>

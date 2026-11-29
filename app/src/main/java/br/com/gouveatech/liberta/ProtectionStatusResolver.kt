@@ -9,6 +9,7 @@ internal enum class ProtectionVisualState {
     INACTIVE,
     AWAITING_CONSENT,
     STARTING,
+    DEGRADED,
     ERROR,
 }
 
@@ -16,6 +17,7 @@ internal enum class ProtectionVisualState {
 internal data class ProtectionSnapshot(
     val state: ProtectionVisualState,
     val lastErrorClass: String? = null,
+    val degradedReason: String? = null,
 )
 
 /**
@@ -29,7 +31,12 @@ internal object ProtectionStatusResolver {
         lastErrorClass: String?,
         awaitingVpnConsent: Boolean,
         vpnPreparedBySystem: Boolean,
+        degradedReason: String? = null,
     ): ProtectionSnapshot = when {
+        serviceRunning && !degradedReason.isNullOrBlank() -> ProtectionSnapshot(
+            state = ProtectionVisualState.DEGRADED,
+            degradedReason = degradedReason,
+        )
         serviceRunning -> ProtectionSnapshot(ProtectionVisualState.ACTIVE)
         serviceStarting -> ProtectionSnapshot(ProtectionVisualState.STARTING)
         !lastErrorClass.isNullOrBlank() -> ProtectionSnapshot(
@@ -56,6 +63,7 @@ internal object ProtectionStatusResolver {
         }
 
         val lastError = protectionPrefs.getString(FilterVpnService.KEY_LAST_ERROR, null)
+        val degradedReason = protectionPrefs.getString(FilterVpnService.KEY_DEGRADED_REASON, null)
         val vpnPrepared = runCatching { VpnService.prepare(context) == null }.getOrDefault(false)
 
         if (!serviceRunning && !serviceStarting &&
@@ -71,6 +79,7 @@ internal object ProtectionStatusResolver {
             lastErrorClass = lastError,
             awaitingVpnConsent = uiPrefs.isAwaitingVpnConsent,
             vpnPreparedBySystem = vpnPrepared,
+            degradedReason = degradedReason,
         )
     }
 }

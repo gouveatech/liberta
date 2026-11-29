@@ -18,6 +18,7 @@ class TrustedPersonActivity : AppCompatActivity() {
     private val adminStore by lazy {
         AdminProtectionStore(
             getSharedPreferences(AdminProtectionStore.PREFERENCES, MODE_PRIVATE),
+            AndroidAdminTimeSource(this),
         )
     }
 

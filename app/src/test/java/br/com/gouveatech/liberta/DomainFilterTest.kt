@@ -36,6 +36,16 @@ class DomainFilterTest {
     }
 
     @Test
+    fun acceptsDnsServiceLabelsContainingUnderscoresWithoutFailingOpenOnSuffix() {
+        val filter = DomainFilter(setOf("example.com"))
+
+        assertEquals("_sip._tcp.example.com", DomainFilter.normalizeDomain("_SIP._TCP.Example.COM"))
+        assertTrue(filter.isBlocked("_sip._tcp.example.com"))
+        assertFalse(filter.isBlocked("_sip.example.net"))
+        assertNull(DomainFilter.normalizeDomain("_sip.*.example.com"))
+    }
+
+    @Test
     fun rejectsUrlsPortsWildcardsAndInvalidLabels() {
         listOf(
             "https://example.com",

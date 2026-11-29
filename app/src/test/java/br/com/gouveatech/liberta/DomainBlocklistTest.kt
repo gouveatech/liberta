@@ -15,16 +15,31 @@ class DomainBlocklistTest {
         val snapshot = DomainBlocklist.load(FileInputStream(asset))
 
         assertEquals(2026112701L, snapshot.version)
-        assertEquals(DomainBlocklist.EXPECTED_THIRD_PARTY_DOMAIN_COUNT + 2, snapshot.domains.size)
+        assertEquals(DomainBlocklist.EXPECTED_THIRD_PARTY_DOMAIN_COUNT + 1, snapshot.domains.size)
         assertTrue("1xbet.com" in snapshot.domains)
         assertTrue("bet365.com" in snapshot.domains)
         assertTrue("bet.br" in snapshot.domains)
-        assertTrue("example.com" in snapshot.domains)
+        assertFalse("example.com" in snapshot.domains)
+        assertFalse(DomainBlocklist.DEBUG_TEST_DOMAIN in snapshot.domains)
         assertTrue(snapshot.exceptions.isEmpty())
 
         val filter = DomainFilter(snapshot.domains, snapshot.exceptions)
         assertTrue(filter.isBlocked("casino.1xbet.com"))
+        assertFalse(filter.isBlocked("example.com"))
         assertFalse(filter.isBlocked("example.org"))
+    }
+
+    @Test
+    fun debugBuildGetsOnlyTheReservedBlockedCanary() {
+        val asset = File("src/main/assets/blocklists/gambling-shadowwhisperer.txt")
+        val snapshot = DomainBlocklist.load(FileInputStream(asset))
+
+        val debugDomains = DomainBlocklist.domainsForRuntime(snapshot, includeDebugTestDomain = true)
+        val releaseDomains = DomainBlocklist.domainsForRuntime(snapshot, includeDebugTestDomain = false)
+
+        assertTrue(DomainFilter(debugDomains).isBlocked("blocked.example"))
+        assertFalse(DomainFilter(debugDomains).isBlocked("example.com"))
+        assertFalse(DomainFilter(releaseDomains).isBlocked("blocked.example"))
     }
 
     @Test

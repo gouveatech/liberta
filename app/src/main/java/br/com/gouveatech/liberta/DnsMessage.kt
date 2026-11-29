@@ -67,6 +67,60 @@ internal object DnsMessage {
         return response
     }
 
+    fun malformedQueryResponse(query: ByteArray, responseCode: Int = 1): ByteArray? {
+        if (query.size < 12) return null
+        val response = query.copyOfRange(0, 12)
+        val requestFlags = readU16(query, 2)
+        writeU16(response, 2, 0x8000 or (requestFlags and 0x7910) or 0x0080 or
+            (responseCode and 0x000f))
+        writeU16(response, 4, 0)
+        writeU16(response, 6, 0)
+        writeU16(response, 8, 0)
+        writeU16(response, 10, 0)
+        return response
+    }
+
+    /** Detects blocked owner names and CNAME targets in a matched DNS response. */
+    fun containsBlockedAnswer(response: ByteArray, filter: DomainFilter): Boolean {
+        if (response.size < 12 || readU16(response, 2) and 0x8000 == 0) return false
+        val counts = intArrayOf(
+            readU16(response, 4),
+            readU16(response, 6),
+            readU16(response, 8),
+            readU16(response, 10),
+        )
+        if (counts.any { it > MAX_RESOURCE_RECORDS }) return false
+        var offset = 12
+        repeat(counts[0]) {
+            val questionName = decodeName(response, offset) ?: return false
+            offset = questionName.nextOffset
+            if (offset + 4 > response.size) return false
+            offset += 4
+        }
+
+        for (section in 1..3) {
+            repeat(counts[section]) {
+                val owner = decodeName(response, offset) ?: return false
+                if (filter.isBlocked(owner.name)) return true
+                offset = owner.nextOffset
+                if (offset + 10 > response.size) return false
+                val type = readU16(response, offset)
+                val recordClass = readU16(response, offset + 2)
+                val dataLength = readU16(response, offset + 8)
+                val dataStart = offset + 10
+                val dataEnd = dataStart + dataLength
+                if (dataEnd > response.size) return false
+                if (type == CNAME_RECORD_TYPE && recordClass == IN_RECORD_CLASS) {
+                    val target = decodeName(response, dataStart) ?: return false
+                    if (target.nextOffset > dataEnd) return false
+                    if (filter.isBlocked(target.name)) return true
+                }
+                offset = dataEnd
+            }
+        }
+        return false
+    }
+
     fun isResponseTo(response: ByteArray, query: ByteArray): Boolean {
         if (response.size < 12 || query.size < 12) return false
         val sameId = response[0] == query[0] && response[1] == query[1]
@@ -92,4 +146,50 @@ internal object DnsMessage {
         bytes[offset] = (value ushr 8).toByte()
         bytes[offset + 1] = value.toByte()
     }
+
+    private fun decodeName(message: ByteArray, start: Int): DecodedName? {
+        if (start !in message.indices) return null
+        val labels = mutableListOf<String>()
+        val visited = HashSet<Int>()
+        var cursor = start
+        var nextOffset = -1
+        var expandedLength = 0
+        while (cursor < message.size) {
+            if (!visited.add(cursor)) return null
+            val labelLength = message[cursor].toInt() and 0xff
+            when {
+                labelLength == 0 -> {
+                    if (nextOffset < 0) nextOffset = cursor + 1
+                    return DecodedName(labels.joinToString("."), nextOffset)
+                }
+                labelLength and 0xc0 == 0xc0 -> {
+                    if (cursor + 1 >= message.size) return null
+                    val pointer = ((labelLength and 0x3f) shl 8) or
+                        (message[cursor + 1].toInt() and 0xff)
+                    if (pointer >= message.size) return null
+                    if (nextOffset < 0) nextOffset = cursor + 2
+                    cursor = pointer
+                }
+                labelLength and 0xc0 != 0 || labelLength > 63 -> return null
+                else -> {
+                    val end = cursor + 1 + labelLength
+                    if (end > message.size) return null
+                    val labelBytes = message.copyOfRange(cursor + 1, end)
+                    if (labelBytes.any { (it.toInt() and 0xff) !in 0x21..0x7e }) return null
+                    val label = String(labelBytes, StandardCharsets.US_ASCII)
+                    expandedLength += labelLength + if (labels.isEmpty()) 0 else 1
+                    if (expandedLength > 253) return null
+                    labels += label
+                    cursor = end
+                }
+            }
+        }
+        return null
+    }
+
+    private data class DecodedName(val name: String, val nextOffset: Int)
+
+    private const val CNAME_RECORD_TYPE = 5
+    private const val IN_RECORD_CLASS = 1
+    private const val MAX_RESOURCE_RECORDS = 128
 }

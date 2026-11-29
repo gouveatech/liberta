@@ -7,6 +7,7 @@ import android.widget.Button
 import android.widget.ImageButton
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import java.time.Duration
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import org.junit.Assert.assertEquals
@@ -21,6 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowSystemClock
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -152,6 +154,7 @@ class LibertaUiFlowTest {
 
         val store = AdminProtectionStore(
             context.getSharedPreferences(AdminProtectionStore.PREFERENCES, Context.MODE_PRIVATE),
+            AndroidAdminTimeSource(context),
         )
         val deadline = System.currentTimeMillis() + 10_000L
         while ((!store.isConfigured || !activity.isFinishing) && System.currentTimeMillis() < deadline) {
@@ -167,7 +170,7 @@ class LibertaUiFlowTest {
     @Test
     fun deactivationRequestHandlesCountdownStartCancellationAndCompletion() {
         val prefs = context.getSharedPreferences(AdminProtectionStore.PREFERENCES, Context.MODE_PRIVATE)
-        val store = AdminProtectionStore(prefs)
+        val store = AdminProtectionStore(prefs, AndroidAdminTimeSource(context))
         assertTrue(store.configurePin("12345678", "12345678"))
 
         val activity = Robolectric.buildActivity(DeactivationRequestActivity::class.java)
@@ -199,8 +202,10 @@ class LibertaUiFlowTest {
         assertFalse(activity.isFinishing)
 
         // Simula pedido concluído há mais de 24 h
-        val expiredRequest = System.currentTimeMillis() - AdminProtectionPolicy.REFLECTION_PERIOD_MS - 60_000L
-        prefs.edit().putLong("disable_requested_at_ms", expiredRequest).commit()
+        assertTrue(store.requestDeactivation() != null)
+        ShadowSystemClock.advanceBy(
+            Duration.ofMillis(AdminProtectionPolicy.REFLECTION_PERIOD_MS + 60_000L),
+        )
         activity.renderState()
         assertEquals(
             "Período de 24 horas concluído",

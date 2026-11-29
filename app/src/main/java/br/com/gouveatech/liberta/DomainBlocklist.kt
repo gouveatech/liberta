@@ -18,7 +18,7 @@ internal object DomainBlocklist {
     const val EXPECTED_SHA256 = "9d30c925f0880b5da82ce96402e32332cc71bbe2b334903b1e2d5a3e21aea2b1"
 
     private const val OFFICIAL_HISTORICAL_SUFFIX = "bet.br"
-    private const val RESERVED_TEST_DOMAIN = "example.com"
+    internal const val DEBUG_TEST_DOMAIN = "blocked.example"
 
     fun load(input: InputStream): DomainListSnapshot {
         val bytes = input.use { it.readBytes() }
@@ -42,12 +42,19 @@ internal object DomainBlocklist {
 
         val allBlockedDomains = HashSet(parsedDomains)
         allBlockedDomains += OFFICIAL_HISTORICAL_SUFFIX
-        allBlockedDomains += RESERVED_TEST_DOMAIN
         return DomainListSnapshot(
             version = VERSION,
             domains = Collections.unmodifiableSet(allBlockedDomains),
             exceptions = emptySet(),
         )
+    }
+
+    fun domainsForRuntime(snapshot: DomainListSnapshot, includeDebugTestDomain: Boolean): Set<String> {
+        if (!includeDebugTestDomain) return snapshot.domains
+
+        val runtimeDomains = HashSet(snapshot.domains)
+        runtimeDomains += DEBUG_TEST_DOMAIN
+        return Collections.unmodifiableSet(runtimeDomains)
     }
 
     internal fun parseLines(text: String): Set<String> {

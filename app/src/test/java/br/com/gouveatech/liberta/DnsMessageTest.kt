@@ -87,6 +87,60 @@ class DnsMessageTest {
         assertFalse(DnsMessage.isQuery(response))
     }
 
+    @Test
+    fun malformedQueryGetsFormErrorInsteadOfBeingSilentlyDropped() {
+        val malformed = query("example.com").also { it[5] = 2 }
+
+        val response = requireNotNull(DnsMessage.malformedQueryResponse(malformed))
+
+        assertTrue(DnsMessage.readU16(response, 2) and 0x8000 != 0)
+        assertEquals(1, DnsMessage.readU16(response, 2) and 0x000f)
+        assertEquals(0, DnsMessage.readU16(response, 4))
+    }
+
+    @Test
+    fun blocksCnameResponseWhenItsTargetMatchesTheLocalBlocklist() {
+        val response = cnameResponse(query("alias.example.org"), "blocked.example.com")
+        val filter = DomainFilter(setOf("example.com"))
+
+        assertTrue(DnsMessage.isResponseTo(response, query("alias.example.org")))
+        assertTrue(DnsMessage.containsBlockedAnswer(response, filter))
+    }
+
+    @Test
+    fun allowsCnameResponseWhenOwnerAndTargetAreOutsideTheBlocklist() {
+        val response = cnameResponse(query("alias.example.org"), "target.example.net")
+        val filter = DomainFilter(setOf("example.com"))
+
+        assertFalse(DnsMessage.containsBlockedAnswer(response, filter))
+    }
+
+    private fun cnameResponse(query: ByteArray, target: String): ByteArray {
+        val encodedTarget = target.split('.').flatMap { label ->
+            listOf(label.length.toByte()) + label.toByteArray(Charsets.US_ASCII).toList()
+        } + listOf(0.toByte())
+        val response = query.copyOf(query.size + 2 + 10 + encodedTarget.size)
+        response[2] = 0x81.toByte()
+        response[3] = 0x80.toByte()
+        response[6] = 0
+        response[7] = 1
+        var offset = query.size
+        response[offset++] = 0xc0.toByte()
+        response[offset++] = 0x0c
+        response[offset++] = 0
+        response[offset++] = 5
+        response[offset++] = 0
+        response[offset++] = 1
+        response[offset++] = 0
+        response[offset++] = 0
+        response[offset++] = 0
+        response[offset++] = 60
+        response[offset++] = (encodedTarget.size ushr 8).toByte()
+        response[offset++] = encodedTarget.size.toByte()
+        encodedTarget.toByteArray().copyInto(response, offset)
+        return response
+    }
+
     private fun query(name: String, id: Int = 0x1234): ByteArray {
         val labels = name.split('.')
         val qname = labels.flatMap { label ->

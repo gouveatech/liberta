@@ -7,19 +7,36 @@ import java.net.SocketTimeoutException
 
 /** Encaminha uma consulta DNS convencional com um orçamento total de tempo limitado. */
 internal object DnsUpstreamForwarder {
+    internal data class Result(
+        val response: ByteArray?,
+        val respondingServer: InetSocketAddress?,
+        val attemptedServers: List<InetSocketAddress>,
+    )
+
     fun forward(
         socket: DatagramSocket,
         query: ByteArray,
         upstreamDnsServers: List<InetSocketAddress>,
         timeoutMillis: Long,
-    ): ByteArray? {
-        if (upstreamDnsServers.isEmpty() || timeoutMillis <= 0L) return null
+    ): ByteArray? = forwardDetailed(socket, query, upstreamDnsServers, timeoutMillis).response
+
+    fun forwardDetailed(
+        socket: DatagramSocket,
+        query: ByteArray,
+        upstreamDnsServers: List<InetSocketAddress>,
+        timeoutMillis: Long,
+    ): Result {
+        if (upstreamDnsServers.isEmpty() || timeoutMillis <= 0L) {
+            return Result(null, null, emptyList())
+        }
 
         val deadlineNanos = System.nanoTime() + timeoutMillis * NANOS_PER_MILLISECOND
+        val attempted = mutableListOf<InetSocketAddress>()
         upstreamDnsServers.forEachIndexed { index, upstreamDnsServer ->
             val remainingNanos = deadlineNanos - System.nanoTime()
-            if (remainingNanos <= 0L) return null
+            if (remainingNanos <= 0L) return Result(null, null, attempted)
 
+            attempted += upstreamDnsServer
             val remainingServers = upstreamDnsServers.size - index
             val serverStartedAtNanos = System.nanoTime()
             val serverBudgetNanos = remainingNanos / remainingServers
@@ -60,14 +77,16 @@ internal object DnsUpstreamForwarder {
                         break
                     }
                     val response = packet.data.copyOf(packet.length)
-                    if (DnsMessage.isResponseTo(response, query)) return response
+                    if (DnsMessage.isResponseTo(response, query)) {
+                        return Result(response, upstreamDnsServer, attempted.toList())
+                    }
                 }
             } catch (_: Exception) {
                 // Tenta o próximo DNS sem registrar domínio ou conteúdo da consulta.
             }
         }
 
-        return null
+        return Result(null, null, attempted.toList())
     }
 
     private fun nanosToTimeoutMillis(nanos: Long): Int =

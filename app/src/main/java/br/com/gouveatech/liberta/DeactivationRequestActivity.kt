@@ -22,6 +22,7 @@ class DeactivationRequestActivity : AppCompatActivity() {
     private val adminStore by lazy {
         AdminProtectionStore(
             getSharedPreferences(AdminProtectionStore.PREFERENCES, MODE_PRIVATE),
+            AndroidAdminTimeSource(this),
         )
     }
 
@@ -79,9 +80,8 @@ class DeactivationRequestActivity : AppCompatActivity() {
             return
         }
 
-        val now = System.currentTimeMillis()
-        val remainingMs = AdminProtectionPolicy.remainingMs(requestAt, now)
-        val deadlineMs = AdminProtectionPolicy.deadline(requestAt)
+        val remainingMs = adminStore.deactivationRemainingMs()
+        val deadlineMs = adminStore.deactivationDeadlineWallTimeMs()
         val total = AdminProtectionPolicy.REFLECTION_PERIOD_MS.toDouble()
         val elapsedPercent = (((total - remainingMs.toDouble()) / total) * 100.0)
             .toInt()
@@ -107,7 +107,11 @@ class DeactivationRequestActivity : AppCompatActivity() {
             binding.btnReflectionSecondary.visibility = View.GONE
         } else {
             binding.tvReflectionTitle.text = getString(R.string.deactivation_ready_title)
-            binding.tvReflectionBody.text = getString(R.string.deactivation_ready_body)
+            val validityRemaining = adminStore.maturedRequestRemainingValidityMs() ?: 0L
+            binding.tvReflectionBody.text = getString(
+                R.string.deactivation_ready_validity_format,
+                LibertaUiHelpers.formatRemainingDuration(this, validityRemaining),
+            )
             binding.tvCountdownRemaining.text = getString(R.string.dashboard_reflection_ready_title)
             binding.tvCountdownDeadline.text = getString(
                 R.string.dashboard_reflection_deadline_format,
@@ -122,7 +126,7 @@ class DeactivationRequestActivity : AppCompatActivity() {
     }
 
     private fun startReflectionPeriod() {
-        val requestedAt = adminStore.requestDeactivation(System.currentTimeMillis())
+        val requestedAt = adminStore.requestDeactivation()
         if (requestedAt != null) {
             Toast.makeText(this, R.string.deactivation_request_saved, Toast.LENGTH_LONG).show()
             renderState()

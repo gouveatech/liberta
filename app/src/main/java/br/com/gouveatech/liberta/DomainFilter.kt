@@ -42,11 +42,20 @@ internal class DomainFilter(
             val withoutFinalDot = if (trimmed.endsWith('.')) trimmed.dropLast(1) else trimmed
             if (withoutFinalDot.isEmpty() || withoutFinalDot.endsWith('.')) return null
 
-            val ascii = try {
-                IDN.toASCII(withoutFinalDot, IDN.USE_STD3_ASCII_RULES)
-            } catch (_: IllegalArgumentException) {
-                return null
-            }.lowercase(Locale.ROOT)
+            val ascii = withoutFinalDot.split('.').map { label ->
+                try {
+                    if ('_' in label) {
+                        if (label.length > MAX_LABEL_LENGTH ||
+                            label.any { it !in 'A'..'Z' && it !in 'a'..'z' && it !in '0'..'9' && it != '_' && it != '-' }
+                        ) return null
+                        label.lowercase(Locale.ROOT)
+                    } else {
+                        IDN.toASCII(label, IDN.USE_STD3_ASCII_RULES).lowercase(Locale.ROOT)
+                    }
+                } catch (_: IllegalArgumentException) {
+                    return null
+                }
+            }.joinToString(".")
 
             if (ascii.length > MAX_DOMAIN_LENGTH) return null
             val labels = ascii.split('.')

@@ -64,7 +64,7 @@ internal object PinDialogHelper {
 
                 executor.execute {
                     val result = runCatching {
-                        adminStore.verifyPin(pin, System.currentTimeMillis())
+                        adminStore.verifyPin(pin)
                     }
                     activity.runOnUiThread {
                         if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
@@ -111,7 +111,7 @@ internal object PinDialogHelper {
         result: PinCheckResult,
     ): String = when (result) {
         PinCheckResult.TEMPORARILY_LOCKED -> {
-            val waitMs = adminStore.lockoutRemainingMs(System.currentTimeMillis())
+            val waitMs = adminStore.lockoutRemainingMs()
             val waitText = LibertaUiHelpers.formatRemainingDuration(activity, waitMs)
             activity.getString(R.string.pin_verify_locked_format, waitText)
         }

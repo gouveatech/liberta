@@ -25,6 +25,7 @@ class MainActivity : AppCompatActivity() {
     private val adminStore by lazy {
         AdminProtectionStore(
             getSharedPreferences(AdminProtectionStore.PREFERENCES, MODE_PRIVATE),
+            AndroidAdminTimeSource(this),
         )
     }
 
@@ -126,27 +127,7 @@ class MainActivity : AppCompatActivity() {
                 binding.cardProtectionStatus.strokeColor =
                     ContextCompat.getColor(this, R.color.liberta_status_active_border)
                 binding.btnMainErrorRecovery.visibility = View.GONE
-
-                if (adminStore.isConfigured) {
-                    val hasRequest = adminStore.disableRequestedAtMs > 0L
-                    binding.btnMainProtectionAction.text = getString(
-                        if (hasRequest) {
-                            R.string.dashboard_btn_manage_request
-                        } else {
-                            R.string.dashboard_btn_request_deactivation
-                        },
-                    )
-                    binding.btnMainProtectionAction.setOnClickListener {
-                        startActivity(Intent(this, DeactivationRequestActivity::class.java))
-                    }
-                } else {
-                    binding.btnMainProtectionAction.text =
-                        getString(R.string.dashboard_btn_deactivate_no_pin)
-                    binding.btnMainProtectionAction.setOnClickListener {
-                        confirmImmediateDeactivationWithoutPin()
-                    }
-                }
-                binding.btnMainProtectionAction.isEnabled = true
+                configureActiveProtectionAction()
             }
 
             ProtectionVisualState.STARTING -> {
@@ -166,6 +147,28 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.dashboard_status_starting_badge)
                 binding.btnMainProtectionAction.isEnabled = false
                 binding.btnMainErrorRecovery.visibility = View.GONE
+            }
+
+            ProtectionVisualState.DEGRADED -> {
+                binding.ivStatusShield.setImageResource(R.drawable.ic_shield_error)
+                binding.ivStatusShield.contentDescription = getString(R.string.cd_status_error)
+                binding.tvStatusBadge.setBackgroundResource(R.drawable.bg_status_badge_warning)
+                binding.tvStatusBadge.setTextColor(
+                    ContextCompat.getColor(this, R.color.liberta_status_warning_fg),
+                )
+                binding.tvStatusBadge.text = getString(R.string.dashboard_status_degraded_badge)
+                binding.tvStatusTitle.text = getString(R.string.dashboard_status_degraded_title)
+                binding.tvStatusDescription.text = getString(
+                    if (snapshot.degradedReason == FilterVpnService.DEGRADED_PRIVATE_DNS) {
+                        R.string.dashboard_status_degraded_private_dns
+                    } else {
+                        R.string.dashboard_status_degraded_no_network
+                    },
+                )
+                binding.cardProtectionStatus.strokeColor =
+                    ContextCompat.getColor(this, R.color.liberta_status_warning_border)
+                binding.btnMainErrorRecovery.visibility = View.VISIBLE
+                configureActiveProtectionAction()
             }
 
             ProtectionVisualState.AWAITING_CONSENT -> {
@@ -228,11 +231,36 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun configureActiveProtectionAction() {
+        if (adminStore.isConfigured) {
+            val hasRequest = adminStore.disableRequestedAtMs > 0L
+            binding.btnMainProtectionAction.text = getString(
+                if (hasRequest) {
+                    R.string.dashboard_btn_manage_request
+                } else {
+                    R.string.dashboard_btn_request_deactivation
+                },
+            )
+            binding.btnMainProtectionAction.setOnClickListener {
+                startActivity(Intent(this, DeactivationRequestActivity::class.java))
+            }
+        } else {
+            binding.btnMainProtectionAction.text =
+                getString(R.string.dashboard_btn_deactivate_no_pin)
+            binding.btnMainProtectionAction.setOnClickListener {
+                confirmImmediateDeactivationWithoutPin()
+            }
+        }
+        binding.btnMainProtectionAction.isEnabled = true
+    }
+
     private fun renderReflectionBanner(snapshot: ProtectionSnapshot) {
         val requestAt = adminStore.disableRequestedAtMs
         val shouldShow = adminStore.isConfigured &&
             requestAt > 0L &&
-            (snapshot.state == ProtectionVisualState.ACTIVE || snapshot.state == ProtectionVisualState.STARTING)
+            (snapshot.state == ProtectionVisualState.ACTIVE ||
+                snapshot.state == ProtectionVisualState.DEGRADED ||
+                snapshot.state == ProtectionVisualState.STARTING)
 
         if (!shouldShow) {
             binding.cardReflectionBanner.visibility = View.GONE
@@ -240,9 +268,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.cardReflectionBanner.visibility = View.VISIBLE
-        val now = System.currentTimeMillis()
-        val remainingMs = AdminProtectionPolicy.remainingMs(requestAt, now)
-        val deadlineMs = AdminProtectionPolicy.deadline(requestAt)
+        val remainingMs = adminStore.deactivationRemainingMs()
+        val deadlineMs = adminStore.deactivationDeadlineWallTimeMs()
         val total = AdminProtectionPolicy.REFLECTION_PERIOD_MS.toDouble()
         val elapsedPercent = (((total - remainingMs.toDouble()) / total) * 100.0)
             .toInt()

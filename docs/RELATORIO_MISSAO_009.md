@@ -41,18 +41,22 @@ O `gtaudit scan --changed` examinou seis arquivos e não encontrou ocorrências.
 
 ## Homologação física e bateria
 
-O ADB não estava conectado neste início da Missão 009; `adb devices -l` não listou dispositivos e `adb mdns services` não encontrou serviços. Portanto, o APK desta missão **não foi instalado no Samsung** e os itens abaixo não foram declarados aprovados:
+O ADB não estava conectado no início; depois, o operador forneceu um endpoint de Depuração sem fio e o APK foi instalado no Samsung com `adb install -r`, sem desinstalar nem apagar dados. A versão instalada foi conferida como `versionCode=4` / `0.4.0-poc`, e o SHA-256 do `base.apk` no telefone coincidiu com o APK local. A homologação física abaixo é parcial. Na retomada desta sessão, o comando `adb` deixou de estar disponível no ambiente (`adb.exe` não foi localizado nos caminhos examinados), então não foi possível concluir a reinicialização nem confirmar a restauração final do aparelho.
 
 | Ensaio | Estado | Limite atual |
 |---|---|---|
-| Reboot com o código atualizado | Pendente | A Missão 008 comprovou persistência do Always-on no build anterior, mas teve uma falha DNS inicial. Exige instalar este APK e repetir no aparelho. |
-| Alternância Wi-Fi/dados móveis | Pendente | Precisa confirmar disponibilidade de dados móveis e reconectar ADB após a troca. |
-| TalkBack e ampliação de fontes | Pendente | Requer interação no aparelho com a versão atualizada. |
-| Mensagem final do Chrome ao bloquear `example.com` | Pendente | A resolução do sistema retornou `unknown host`, mas não foi observada a mensagem terminal do navegador. Usar apenas o domínio reservado de teste. |
+| Atualização do APK | Aprovado | Atualização `-r` preservou dados; hash do pacote instalado coincidiu com o APK gerado. Não houve desinstalação. |
+| Ativação da VPN e navegação permitida | Aprovado parcialmente | `tun0` e serviço em primeiro plano foram observados. `example.org` resolveu por ping (7,92 ms) e abriu no Chrome com a URL reservada visível. É uma amostra curta, não uma medida de estabilidade prolongada. |
+| Bloqueio de `example.com` | Aprovado | A resolução retornou `unknown host`; no Chrome, após cerca de 35 s, a mensagem terminal foi “Não foi possível encontrar o endereço IP do servidor de example.com. DNS_PROBE_FINISHED_BAD_CONFIG”. Somente domínio reservado foi usado. |
+| Ampliação de fonte | Aprovado visualmente, restauração pendente | Com escala 1,3, textos permaneceram legíveis e a tela rolava sem corte horizontal observado. Foi emitido comando para restaurar 0,9, mas a leitura final não pôde ser confirmada após a perda do ADB. |
+| TalkBack | Parcial | TalkBack foi ativado pelas Configurações oficiais; foco acessível e rótulos/descrições da tela do LIBERTA foram observados na árvore de acessibilidade. A narração por áudio não foi confirmada. A permissão opcional de telefone solicitada pelo Android foi negada; não foram feitas chamadas. A desativação/restauração do TalkBack ficou pendente. |
+| Alternância Wi-Fi/dados móveis | Não homologado | Wi-Fi foi validado. No diagnóstico, as redes móveis expostas pelo aparelho eram IMS-only, sem capacidade de Internet geral nem DNS; não se desligou Wi-Fi para evitar simular teste de dados móveis sem rede de Internet disponível. |
+| Always-on e reboot com o APK atualizado | Pendente | Antes do teste de acessibilidade, Always-on estava desligado e Lockdown estava desligado. A Missão 008 validou persistência no build anterior, mas isso não substitui o reboot com este APK. |
+| Estado final/restauração do aparelho | Não confirmado | Últimos estados observados durante os ensaios: VPN ativa, Always-on desligado, Lockdown desligado e TalkBack ligado. O ADB indisponível impediu conferir/desligar a VPN e restaurar TalkBack/escala ao estado original; confirmar diretamente no telefone antes de encerrar o uso de teste. |
 | Estabilidade de 8 h e bateria | Não iniciado | Aguardar autorização expressa para manter a VPN ativa por período prolongado. Registrar hora, nível de bateria inicial/final e consumo atribuído ao LIBERTA disponível em Configurações; não limpar estatísticas do aparelho. |
 | Ciclo real de desativação de 24 h | Não iniciado | Aguardar autorização expressa. Registrar início do pedido, estado da proteção durante o prazo, fim/resultado e restauração da configuração normal. |
 
-Os testes prolongados não foram iniciados nesta etapa. A solicitação da Missão 009 condiciona a VPN ativa prolongada à autorização do operador. Se autorizados, os ensaios de 8 h e de 24 h poderão compartilhar a janela quando o ciclo de desativação começar com a proteção ativa; manter a VPN ativa não implica habilitar Lockdown. Registrar hora inicial/final e estado restaurado. ADB deve ser conectado apenas para instalar/iniciar/verificar e desconectado durante as horas em que não for necessário.
+Os testes prolongados não foram iniciados: ainda não há autorização explícita para manter a VPN ativa por 8 h ou iniciar o ciclo de 24 h. Se autorizados, os ensaios poderão compartilhar a janela quando o ciclo de desativação começar com a proteção ativa; manter a VPN ativa não implica habilitar Lockdown. Registrar hora inicial/final e estado restaurado. ADB deve ser conectado apenas para iniciar/verificar e desconectado durante as horas em que não for necessário.
 
 ## Limitações e risco residual
 
@@ -60,5 +64,5 @@ Os testes prolongados não foram iniciados nesta etapa. A solicitação da Miss�
 - O retry trata perda de uma tentativa UDP, não corrige indisponibilidade prolongada, DNS privado/DoH/DoT do navegador, DNS/TCP nem falha geral do upstream. Há uma única thread de leitura do TUN e consultas continuam sequenciais.
 - A solução filtra DNS convencional roteado ao TUN. Não intercepta HTTPS, não bloqueia acesso direto por IP e não inspeciona conteúdo ou histórico.
 - Always-on não é substituto de administração pelo proprietário nem é prova de bloqueio sem VPN; Lockdown permanece desligado nos ensaios planejados para preservar recuperação e conectividade.
-- A estabilidade após a alteração precisa de nova execução física no Samsung; testes simulados não substituem Wi-Fi, dados móveis, reboot, TalkBack ou medição real de bateria.
+- A validação física no Samsung cobre somente atualização, DNS permitido/bloqueado, verificação visual de escala ampliada e parte da acessibilidade. Persistência após reboot, dados móveis com Internet, narração por TalkBack, estabilidade prolongada, bateria e estado final restaurado continuam pendentes. Testes simulados não substituem esses ensaios físicos.
 

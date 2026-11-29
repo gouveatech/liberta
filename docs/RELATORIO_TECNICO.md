@@ -235,7 +235,7 @@ O diagnóstico da divergência de certificado, a correção do prazo total do en
 
 ## Missão 009 — retomada DNS e homologação prolongada
 
-A análise da falha DNS inicial após reboot, a redução da janela de inicialização do TUN, a retransmissão UDP dentro do orçamento total e o protocolo de homologação pendente estão em [docs/RELATORIO_MISSAO_009.md](RELATORIO_MISSAO_009.md). A causa física exata da primeira falha permanece não comprovada; o relatório distingue a janela técnica reproduzível da hipótese sobre disponibilidade do upstream.
+A análise da falha DNS inicial após reboot, a redução da janela de inicialização do TUN, a retransmissão UDP dentro do orçamento total e os resultados físicos parciais estão em [docs/RELATORIO_MISSAO_009.md](RELATORIO_MISSAO_009.md). A causa física exata da primeira falha permanece não comprovada; reboot no build atualizado, dados móveis com Internet, restauração do telefone e ensaios prolongados continuam pendentes.
 
 ## Missão 004 — proteção administrativa e integridade
 

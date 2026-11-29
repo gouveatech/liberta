@@ -152,4 +152,6 @@ Start-Process -FilePath $emulator -ArgumentList @('-avd', 'liberta_api36', '-por
 
 Na verificação pré-commit, GouveaTech Code Audit 1.1.0 examinou 32 arquivos alterados: 0 achados CRITICAL/HIGH/MEDIUM/LOW e 1 INFO por BOM UTF-8 em `tools/mission011-avd.ps1`. O BOM é intencional para que Windows PowerShell 5 leia os textos UTF-8 corretamente; o relatório do auditor recomenda mantê-lo. Hooks `commit-msg`, `pre-commit` e `pre-push` estão ativos e `core.hooksPath` não está definido.
 
+Após atualizar os resultados dos reboots, `scan --changed` examinou este relatório e encontrou 0 achados. A auditoria local de metadados em `HEAD` verificou 13 commits e encontrou 0 achados de autoria.
+
 A identidade Git local foi conferida como Angelo Gouvea `<256850759+angelogouvea-lab@users.noreply.github.com>`. O checkout não tem remote configurado; nenhuma publicação foi realizada.

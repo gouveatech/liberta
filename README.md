@@ -20,7 +20,7 @@ $env:ANDROID_USER_HOME = Join-Path $PWD '.android-user'
 $env:GRADLE_USER_HOME = Join-Path $PWD '.gradle-home'
 ```
 
-`ANDROID_USER_HOME` mantém a chave debug usada para atualizar a instalação privada no aparelho dentro do checkout local. A pasta é ignorada pelo Git; não compartilhe nem publique essa chave. Se ela não existir, o Android/Gradle criará uma chave debug local nova.
+`ANDROID_USER_HOME` é obrigatório e deve apontar sempre para a mesma pasta local nos builds debug que precisam atualizar esta instalação privada de homologação. Sem essa variável, o Android/Gradle usa o perfil padrão do usuário e pode assinar o APK com outro certificado; o Android então recusa a atualização com `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. A pasta `.android-user/` é ignorada pelo Git; preserve a chave local e não a compartilhe nem publique. Se a pasta ou a chave forem removidas, uma chave debug nova será criada e não atualizará a instalação assinada pela chave anterior.
 
 Execute os testes JUnit e gere o APK convencionalmente:
 
@@ -74,4 +74,4 @@ Não aposte, cadastre-se nem faça transações ao validar. Para conferir um blo
 
 Os testes automatizados são executados pelo comando Gradle acima. A matriz de versões Android, fontes e licenças, resultados físicos, limitações, Always-on, DPC, bateria, recuperação e o diagnóstico de integridade do histórico ficam em [docs/RELATORIO_TECNICO.md](docs/RELATORIO_TECNICO.md).
 
-O APK debug é apenas para homologação privada. Não publicar ou distribuir. Uma versão de lançamento exige uma chave de produção gerida pela GouveaTech e avaliação das políticas da Google Play ou do canal escolhido.
+O APK debug é apenas para homologação privada. Não publicar ou distribuir. Uma versão de lançamento exige uma chave exclusiva de produção gerida pela GouveaTech, separada da chave debug e armazenada fora do Git, além da avaliação das políticas da Google Play ou do canal escolhido. O diagnóstico e os resultados da Missão 008 estão em [docs/RELATORIO_MISSAO_008.md](docs/RELATORIO_MISSAO_008.md).

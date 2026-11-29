@@ -13,11 +13,11 @@ import android.net.NetworkRequest
 import android.net.VpnService
 import android.os.Build
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
 import android.content.pm.ServiceInfo
 import java.io.FileInputStream
 import java.io.FileOutputStream
-import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -40,6 +40,7 @@ class FilterVpnService : VpnService() {
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile private var connectivityManager: ConnectivityManager? = null
     @Volatile private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    @Volatile private var networkCallbackThread: HandlerThread? = null
     @Volatile private var tunDescriptor: android.os.ParcelFileDescriptor? = null
     @Volatile private var dnsSocket: DatagramSocket? = null
     @Volatile private var worker: Thread? = null
@@ -321,34 +322,63 @@ class FilterVpnService : VpnService() {
     }
 
     private fun registerNetworkCallback(manager: ConnectivityManager) {
+        val callbackThread = HandlerThread("liberta-network-state").apply { start() }
+        val callbackHandler = Handler(callbackThread.looper)
+        networkCallbackThread = callbackThread
+
         val request = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
             .build()
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                refreshUpstream(manager, network)
+                callbackHandler.post {
+                    if (starting.get() || running.get()) refreshUpstream(manager, network)
+                }
+            }
+
+            override fun onCapabilitiesChanged(
+                network: Network,
+                networkCapabilities: NetworkCapabilities,
+            ) {
+                callbackHandler.post {
+                    if (starting.get() || running.get()) refreshUpstream(manager, network)
+                }
             }
 
             override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) {
-                refreshUpstream(manager, network, linkProperties)
+                callbackHandler.post {
+                    if (starting.get() || running.get()) {
+                        refreshUpstream(manager, network, linkProperties)
+                    }
+                }
             }
 
             override fun onLost(network: Network) {
-                val next = synchronized(upstreamLock) {
-                    availableUpstreams.remove(network)
-                    val current = upstream.get()
-                    if (current == null || current.network == network) {
-                        availableUpstreams.values.firstOrNull().also(upstream::set)
-                    } else {
-                        current
+                callbackHandler.post {
+                    if (starting.get() || running.get()) {
+                        val next = synchronized(upstreamLock) {
+                            availableUpstreams.remove(network)
+                            val current = upstream.get()
+                            if (current == null || current.network == network) {
+                                selectAvailableUpstream(manager).also(upstream::set)
+                            } else {
+                                current
+                            }
+                        }
+                        applyUnderlyingNetwork(next)
                     }
                 }
-                applyUnderlyingNetwork(next)
             }
         }
-        manager.registerNetworkCallback(request, callback)
-        networkCallback = callback
+        try {
+            manager.registerNetworkCallback(request, callback)
+            networkCallback = callback
+        } catch (error: Exception) {
+            networkCallbackThread = null
+            callbackThread.quitSafely()
+            throw error
+        }
     }
 
     private fun refreshUpstream(
@@ -365,14 +395,20 @@ class FilterVpnService : VpnService() {
             }
             val current = upstream.get()
             val selected = when {
-                current?.network == network -> candidate
+                candidate != null && manager.activeNetwork == network -> candidate
+                current?.network == network -> candidate ?: selectAvailableUpstream(manager)
                 current != null -> current
-                else -> availableUpstreams.values.firstOrNull()
+                else -> selectAvailableUpstream(manager)
             }
             upstream.set(selected)
             selected
         }
         applyUnderlyingNetwork(next)
+    }
+
+    private fun selectAvailableUpstream(manager: ConnectivityManager): UpstreamNetwork? {
+        val activeNetwork = manager.activeNetwork
+        return availableUpstreams[activeNetwork] ?: availableUpstreams.values.firstOrNull()
     }
 
     private fun readUpstream(
@@ -409,33 +445,12 @@ class FilterVpnService : VpnService() {
         question: DnsQuestion,
         upstreamDnsServers: List<InetAddress>,
     ): ByteArray? {
-        for (upstreamDnsServer in upstreamDnsServers) {
-            try {
-                socket.disconnect()
-                socket.connect(InetSocketAddress(upstreamDnsServer, 53))
-                socket.send(DatagramPacket(query, query.size))
-                val deadlineNanos = System.nanoTime() + DNS_TIMEOUT_MS * 1_000_000L
-                while (true) {
-                    val remainingNanos = deadlineNanos - System.nanoTime()
-                    if (remainingNanos <= 0) break
-
-                    socket.soTimeout = (remainingNanos / 1_000_000L)
-                        .coerceAtLeast(1L)
-                        .coerceAtMost(DNS_TIMEOUT_MS.toLong())
-                        .toInt()
-                    val buffer = ByteArray(MAX_DNS_RESPONSE_BYTES)
-                    val packet = DatagramPacket(buffer, buffer.size)
-                    socket.receive(packet)
-                    val response = packet.data.copyOf(packet.length)
-                    if (DnsMessage.isResponseTo(response, query)) {
-                        return response
-                    }
-                }
-            } catch (_: Exception) {
-                // Tenta o próximo DNS da rede, sem registrar domínio ou consulta.
-            }
-        }
-        return DnsMessage.errorResponse(query, question, DNS_RCODE_SERVER_FAILURE)
+        return DnsUpstreamForwarder.forward(
+            socket = socket,
+            query = query,
+            upstreamDnsServers = upstreamDnsServers.map { InetSocketAddress(it, DNS_PORT) },
+            timeoutMillis = DNS_TIMEOUT_MS.toLong(),
+        ) ?: DnsMessage.errorResponse(query, question, DNS_RCODE_SERVER_FAILURE)
     }
 
     private fun startForegroundCompat() {
@@ -536,6 +551,8 @@ class FilterVpnService : VpnService() {
             }
         }
         connectivityManager = null
+        networkCallbackThread?.quitSafely()
+        networkCallbackThread = null
         synchronized(upstreamLock) {
             availableUpstreams.clear()
             upstream.set(null)
@@ -575,7 +592,7 @@ class FilterVpnService : VpnService() {
         private const val TUN_ADDRESS_IPV6 = "fd66:6d69:7373::2"
         private const val TUN_DNS_IPV6 = "fd66:6d69:7373::1"
         private const val DNS_TIMEOUT_MS = 2000
-        private const val MAX_DNS_RESPONSE_BYTES = 4096
+        private const val DNS_PORT = 53
         private const val NOTIFICATION_CHANNEL = "dns-protection"
         private const val NOTIFICATION_ID = 1001
         private const val DNS_RCODE_NAME_ERROR = 3

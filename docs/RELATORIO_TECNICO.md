@@ -229,6 +229,10 @@ Não houve reboot nem medição comparativa de bateria. Nenhuma chamada real foi
 
 Manter o modelo DNS restrito e ampliar a cobertura só após ensaio físico IPv6. Para DNS/TCP, escolher entre não prometer suporte e adotar uma biblioteca de rede testada, sem escrever um stack TCP improvisado. DoH/DoT, IP direto e lista de apps devem permanecer limitações documentadas até existir uma arquitetura de túnel compatível com privacidade, políticas da Play e preservação da rede essencial. A proteção contra desativação deve continuar opt-in e acompanhada de recuperação clara; Device Owner não foi provisionado no telefone pessoal.
 
+## Missão 008 — estabilização e assinatura
+
+O diagnóstico da divergência de certificado, a correção do prazo total do encaminhamento DNS, os resultados da regressão e as limitações ainda pendentes estão em [docs/RELATORIO_MISSAO_008.md](RELATORIO_MISSAO_008.md). A assinatura debug de homologação permanece local e não deve ser usada como chave de produção.
+
 ## Missão 004 — proteção administrativa e integridade
 
 Implementação e investigação: 29/11/2026. Este incremento permanece local e não altera o provisionamento do Samsung nem reescreve o histórico Git.

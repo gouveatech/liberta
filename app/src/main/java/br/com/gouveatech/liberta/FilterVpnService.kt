@@ -54,6 +54,7 @@ class FilterVpnService : VpnService() {
 
         if (running.get() || !starting.compareAndSet(false, true)) return START_STICKY
 
+        startingServiceInstance.set(true)
         setLastError(null)
         try {
             startForegroundCompat()
@@ -98,7 +99,7 @@ class FilterVpnService : VpnService() {
         }
 
         val descriptor = Builder()
-            .setSession("LIBERTA — PoC")
+            .setSession(getString(R.string.app_name))
             .setMtu(1500)
             .setBlocking(true)
             .addAddress(TUN_ADDRESS, 32)
@@ -186,6 +187,8 @@ class FilterVpnService : VpnService() {
                 } else {
                     running.set(true)
                     starting.set(false)
+                    activeServiceInstance.set(true)
+                    startingServiceInstance.set(false)
                     setActive(true)
                     true
                 }
@@ -441,7 +444,7 @@ class FilterVpnService : VpnService() {
             manager.createNotificationChannel(
                 NotificationChannel(
                     NOTIFICATION_CHANNEL,
-                    "Proteção local de DNS",
+                    getString(R.string.vpn_notification_channel_name),
                     NotificationManager.IMPORTANCE_LOW,
                 ),
             )
@@ -459,9 +462,9 @@ class FilterVpnService : VpnService() {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
         }
-            .setSmallIcon(android.R.drawable.stat_sys_warning)
-            .setContentTitle("LIBERTA — PoC")
-            .setContentText("Filtragem local de DNS ativa")
+            .setSmallIcon(R.drawable.ic_stat_liberta)
+            .setContentTitle(getString(R.string.vpn_notification_title))
+            .setContentText(getString(R.string.vpn_notification_text))
             .setContentIntent(openApp)
             .setOngoing(true)
             .build()
@@ -519,6 +522,8 @@ class FilterVpnService : VpnService() {
     private fun closeResourcesLocked() {
         starting.set(false)
         running.set(false)
+        startingServiceInstance.set(false)
+        activeServiceInstance.set(false)
         setActive(false)
 
         val callback = networkCallback
@@ -557,6 +562,13 @@ class FilterVpnService : VpnService() {
         const val PREFERENCES = "protection"
         const val KEY_ACTIVE = "active"
         const val KEY_LAST_ERROR = "last_error_class"
+
+        private val activeServiceInstance = AtomicBoolean(false)
+        private val startingServiceInstance = AtomicBoolean(false)
+
+        fun isRunningNow(): Boolean = activeServiceInstance.get()
+
+        fun isStartingNow(): Boolean = startingServiceInstance.get()
 
         private const val TUN_ADDRESS = "10.111.0.2"
         private const val TUN_DNS = "10.111.0.1"

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo escuro acolhedor com contraste WCAG AA preservado -->
+    <color name="liberta_teal">#087F73</color>
+    <color name="liberta_teal_dark">#4CC3B6</color>
+    <color name="liberta_teal_light">#2AA195</color>
+    <color name="liberta_teal_soft">#13332F</color>
+    <color name="liberta_teal_border">#2B6D65</color>
+
+    <color name="liberta_slate_teal">#7CB9CE</color>
+    <color name="liberta_slate_teal_soft">#152A32</color>
+
+    <color name="liberta_background">#0F1716</color>
+    <color name="liberta_surface">#162220</color>
+    <color name="liberta_surface_variant">#1F2E2C</color>
+    <color name="liberta_outline">#304340</color>
+    <color name="liberta_outline_strong">#899C99</color>
+
+    <color name="liberta_text_primary">#EDF4F3</color>
+    <color name="liberta_text_secondary">#B8C8C5</color>
+    <color name="liberta_text_on_teal">#FFFFFF</color>
+
+    <color name="liberta_status_active_bg">#11332E</color>
+    <color name="liberta_status_active_border">#36B3A6</color>
+    <color name="liberta_status_active_fg">#93E3DA</color>
+
+    <color name="liberta_status_inactive_bg">#1E2826</color>
+    <color name="liberta_status_inactive_border">#899C99</color>
+    <color name="liberta_status_inactive_fg">#D3DFDD</color>
+
+    <color name="liberta_status_warning_bg">#2E2210</color>
+    <color name="liberta_status_warning_border">#E09B3D</color>
+    <color name="liberta_status_warning_fg">#F9D49A</color>
+
+    <color name="liberta_status_error_bg">#331919</color>
+    <color name="liberta_status_error_border">#E07A7A</color>
+    <color name="liberta_status_error_fg">#F7BABA</color>
+</resources>

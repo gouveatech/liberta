@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="liberta_screen_padding">20dp</dimen>
+    <dimen name="liberta_card_padding">18dp</dimen>
+    <dimen name="liberta_section_gap">16dp</dimen>
+    <dimen name="liberta_item_gap">12dp</dimen>
+    <dimen name="liberta_tight_gap">8dp</dimen>
+
+    <dimen name="liberta_card_radius">18dp</dimen>
+    <dimen name="liberta_button_radius">14dp</dimen>
+    <dimen name="liberta_touch_min">48dp</dimen>
+    <dimen name="liberta_button_min_height">54dp</dimen>
+</resources>

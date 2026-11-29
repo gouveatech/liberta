@@ -9,7 +9,7 @@ Projeto independente da GouveaTech. Kotlin nativo, sem cadastro e sem backend. A
 - Android Studio com Android SDK Platform 36 e Android Build Tools 36.
 - JDK 17 ou superior; o código da aplicação é compilado para bytecode Java 17.
 - Gradle Wrapper 9.1.0 incluído no projeto; Android Gradle Plugin 9.0.1.
-- Dependências de build em Google Maven, Maven Central e Gradle Plugin Portal; JUnit 4.13.2 para testes. A execução requer internet na primeira resolução de dependências.
+- Dependências de build em Google Maven, Maven Central e Gradle Plugin Portal (`androidx.core:core-ktx`, `androidx.appcompat`, `com.google.android.material`, `androidx.core:core-splashscreen`; JUnit 4.13.2, AndroidX Test e Robolectric 4.14.1 com ASM 9.9 para testes). A execução requer internet na primeira resolução de dependências.
 
 No PowerShell, configure o SDK instalado e, se quiser manter o cache Gradle dentro deste checkout, use uma pasta local ignorada pelo Git:
 
@@ -40,7 +40,9 @@ Com depuração USB ou ADB Wi-Fi autorizada e o SDK configurado:
 & "$env:ANDROID_HOME\platform-tools\adb.exe" install -r "app\build\outputs\apk\debug\app-debug.apk"
 ```
 
-Abra o aplicativo, leia o aviso e toque em **Ativar proteção**. O Android exibirá o diálogo oficial de consentimento VPN. A PoC não ativa Always-on, lockdown nem Device Owner por conta própria.
+Abra o aplicativo, siga o assistente inicial e toque em **Autorizar e ativar proteção** (ou **Ativar proteção** no painel). O Android exibirá o diálogo oficial de consentimento VPN. O app não ativa Always-on, lockdown nem Device Owner por conta própria.
+
+A identidade visual, paleta, ícone e fluxos estão documentados em [docs/IDENTIDADE_VISUAL.md](docs/IDENTIDADE_VISUAL.md), e a entrega da Missão 006 está registrada em [docs/RELATORIO_MISSAO_006.md](docs/RELATORIO_MISSAO_006.md).
 
 ## Lista e proteção
 

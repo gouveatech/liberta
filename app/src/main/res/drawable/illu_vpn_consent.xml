@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="128dp"
+    android:viewportWidth="180"
+    android:viewportHeight="128">
+    <path
+        android:fillColor="@color/liberta_teal_soft"
+        android:pathData="M24,20 L156,20 A16,16 0 0 1 172,36 L172,96 A16,16 0 0 1 156,112 L24,112 A16,16 0 0 1 8,96 L8,36 A16,16 0 0 1 24,20 Z" />
+    <!-- Cartão representando o diálogo do sistema Android -->
+    <path
+        android:fillColor="@color/liberta_surface"
+        android:pathData="M42,30 L138,30 A10,10 0 0 1 148,40 L148,90 A10,10 0 0 1 138,100 L42,100 A10,10 0 0 1 32,90 L32,40 A10,10 0 0 1 42,30 Z"
+        android:strokeColor="@color/liberta_teal_border"
+        android:strokeWidth="2" />
+    <!-- Ícone de chave VPN -->
+    <path
+        android:fillColor="@color/liberta_teal"
+        android:pathData="M78,48 A9,9 0 1 0 78,66 A9,9 0 1 0 78,48 Z M78,53 A4,4 0 1 1 78,61 A4,4 0 1 1 78,53 Z"
+        android:fillType="evenOdd" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M86,57 L110,57 M102,57 L102,63 M108,57 L108,63"
+        android:strokeColor="@color/liberta_teal"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+    <!-- Botão "OK" simbolizado -->
+    <path
+        android:fillColor="@color/liberta_teal"
+        android:pathData="M96,76 L132,76 A6,6 0 0 1 138,82 L138,86 A6,6 0 0 1 132,92 L96,92 A6,6 0 0 1 90,86 L90,82 A6,6 0 0 1 96,76 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M108,84 L112,87.5 L120,80.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.5" />
+</vector>

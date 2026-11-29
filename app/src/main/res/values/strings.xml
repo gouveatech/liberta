@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Identidade institucional -->
+    <string name="app_name">LIBERTA</string>
+    <string name="app_slogan">Sua vida vale mais.</string>
+    <string name="app_signature">Uma iniciativa social da GouveaTech.</string>
+    <string name="app_social_commitments">100% gratuito · Sem anúncios · Sem assinaturas · Sem venda de dados</string>
+
+    <!-- Notificação do serviço VPN -->
+    <string name="vpn_notification_channel_name">Proteção local do LIBERTA</string>
+    <string name="vpn_notification_title">LIBERTA — Proteção ativa</string>
+    <string name="vpn_notification_text">Sua vida vale mais. Filtragem local em execução no aparelho.</string>
+
+    <!-- Navegação e rótulos acessíveis -->
+    <string name="cd_back">Voltar</string>
+    <string name="cd_settings">Configurações</string>
+    <string name="cd_help">Ajuda e recuperação</string>
+    <string name="cd_liberta_mark">Símbolo do LIBERTA: escudo com cadeado aberto</string>
+    <string name="cd_status_active">Ícone de proteção ativa</string>
+    <string name="cd_status_inactive">Ícone de proteção desativada</string>
+    <string name="cd_status_reflection">Ícone de contagem regressiva de 24 horas</string>
+    <string name="cd_status_error">Ícone de atenção na proteção</string>
+    <string name="cd_illustration_welcome">Ilustração de acolhimento com escudo e cadeado aberto</string>
+    <string name="cd_illustration_how_it_works">Ilustração de filtragem local no aparelho sem envio de dados</string>
+    <string name="cd_illustration_trusted">Ilustração representando o apoio de uma pessoa de confiança</string>
+    <string name="cd_illustration_vpn">Ilustração do pedido oficial de conexão VPN do Android</string>
+
+    <!-- Tela de abertura -->
+    <string name="splash_loading">Preparando seu espaço de proteção…</string>
+    <string name="splash_skip">Continuar</string>
+
+    <!-- Apresentação inicial e assistente de configuração -->
+    <string name="onboarding_step_format">Passo %1$d de %2$d</string>
+    <string name="onboarding_welcome_title">Bem-vindo ao LIBERTA</string>
+    <string name="onboarding_welcome_body">Um apoio simples e voluntário para ajudar você a interromper o acesso a sites de apostas e jogos de azar no celular.\n\nO aplicativo é totalmente gratuito, sem anúncios, sem assinaturas e não vende nem compartilha seus dados.</string>
+    <string name="onboarding_welcome_disclaimer">O LIBERTA é uma ferramenta técnica de apoio e não substitui acompanhamento médico ou psicológico.</string>
+
+    <string name="onboarding_how_title">Como a proteção funciona</string>
+    <string name="onboarding_how_body">Ao ativar o LIBERTA, o celular cria uma conexão local no próprio aparelho para filtrar endereços comuns de apostas — sem precisar de computador, cabos ou ajustes técnicos avançados.\n\nO filtro atua apenas sobre consultas padrão de endereço (DNS UDP/53). Ele não lê mensagens, senhas nem páginas abertas em HTTPS, e não guarda histórico do que você acessa.</string>
+    <string name="onboarding_how_limits">Limites importantes: conexões com DNS criptografado (DoH/DoT), acesso direto por número IP, proxy ou outra VPN podem contornar o filtro. O app também não impede desinstalação pelas Configurações do Android.</string>
+
+    <string name="onboarding_trusted_title">Pessoa de confiança (opcional)</string>
+    <string name="onboarding_trusted_body">Se quiser uma camada extra de apoio, você pode convidar alguém de sua confiança para criar um PIN de 8 a 12 dígitos junto com você.\n\nCom o PIN configurado, pedir para desligar a proteção inicia uma espera voluntária de 24 horas para você repensar com calma.\n\nNão pedimos nome, telefone nem conta dessa pessoa. Lembre-se: o PIN atua apenas dentro do LIBERTA e não bloqueia as Configurações do Android.</string>
+    <string name="onboarding_trusted_configure">Configurar PIN com pessoa de confiança</string>
+    <string name="onboarding_trusted_skip">Continuar sem PIN agora</string>
+    <string name="onboarding_trusted_already_set">PIN de confiança já configurado neste aparelho. Você pode seguir para a autorização da VPN.</string>
+
+    <string name="onboarding_vpn_title">Autorização da VPN do Android</string>
+    <string name="onboarding_vpn_body">Para filtrar os endereços localmente, o Android exibirá um aviso oficial pedindo autorização para criar uma conexão VPN neste aparelho.\n\nQuando a proteção estiver ligada, um pequeno ícone de chave ou VPN aparecerá na barra superior do celular. Isso apenas indica que o filtro local do LIBERTA está ativo — seus dados continuam no aparelho.</string>
+    <string name="onboarding_vpn_cta">Autorizar e ativar proteção</string>
+    <string name="onboarding_vpn_go_dashboard">Ir para o painel mesmo assim</string>
+    <string name="onboarding_vpn_denied">A proteção não foi ativada. Você pode tentar novamente quando quiser.</string>
+    <string name="onboarding_vpn_busy_hint">Se outro aplicativo de VPN estiver conectado, o Android permite apenas uma VPN ativa por vez. Você pode verificar em Configurações de VPN.</string>
+
+    <string name="onboarding_next">Avançar</string>
+    <string name="onboarding_back">Voltar</string>
+    <string name="onboarding_finish">Concluir e ir para o painel</string>
+
+    <!-- Painel principal -->
+    <string name="dashboard_status_active_badge">Proteção ativa</string>
+    <string name="dashboard_status_active_title">Seu espaço está protegido</string>
+    <string name="dashboard_status_active_desc">O filtro local de endereços está em funcionamento neste aparelho, sem registrar seu histórico.</string>
+
+    <string name="dashboard_status_inactive_badge">Proteção desativada</string>
+    <string name="dashboard_status_inactive_title">A proteção está desligada</string>
+    <string name="dashboard_status_inactive_desc">Você pode ativar a filtragem local quando quiser. O Android pedirá ou confirmará a permissão de VPN local.</string>
+
+    <string name="dashboard_status_consent_badge">Aguardando consentimento</string>
+    <string name="dashboard_status_consent_title">Autorização da VPN pendente</string>
+    <string name="dashboard_status_consent_desc">Para iniciar a filtragem local, confirme a solicitação oficial de VPN exibida pelo Android.</string>
+
+    <string name="dashboard_status_starting_badge">Iniciando proteção</string>
+    <string name="dashboard_status_starting_title">Preparando a proteção local…</string>
+    <string name="dashboard_status_starting_desc">Carregando a lista local e conectando a interface VPN no aparelho.</string>
+
+    <string name="dashboard_status_error_badge">Atenção necessária</string>
+    <string name="dashboard_status_error_title">Não foi possível iniciar a proteção</string>
+    <string name="dashboard_status_error_desc">O serviço encontrou uma falha ao iniciar (%1$s). Você pode tentar novamente ou conferir as orientações de recuperação.</string>
+
+    <string name="dashboard_btn_activate">Ativar proteção</string>
+    <string name="dashboard_btn_deactivate_no_pin">Desativar proteção</string>
+    <string name="dashboard_btn_request_deactivation">Solicitar desativação</string>
+    <string name="dashboard_btn_manage_request">Acompanhar solicitação de 24 h</string>
+
+    <string name="dashboard_reflection_title">Solicitação de desativação em andamento</string>
+    <string name="dashboard_reflection_ready_title">Período de 24 horas concluído</string>
+    <string name="dashboard_reflection_remaining_format">Tempo restante aproximado: %1$s</string>
+    <string name="dashboard_reflection_deadline_format">Previsão de liberação: %1$s</string>
+    <string name="dashboard_reflection_ready_desc">As 24 horas de reflexão foram concluídas. Se ainda quiser desligar a proteção, confirme sua decisão.</string>
+    <string name="dashboard_btn_cancel_request">Cancelar solicitação</string>
+    <string name="dashboard_btn_confirm_stop_ready">Confirmar desativação</string>
+
+    <string name="dashboard_trusted_title">Pessoa de confiança</string>
+    <string name="dashboard_trusted_configured">PIN configurado neste aparelho. Desativar pelo app inicia uma espera voluntária de 24 horas.</string>
+    <string name="dashboard_trusted_not_configured">Nenhum PIN configurado. Você pode ativar essa camada opcional junto de alguém de confiança.</string>
+    <string name="dashboard_btn_manage_trusted">Gerenciar pessoa de confiança</string>
+
+    <string name="dashboard_transparency_title">Transparência e limites</string>
+    <string name="dashboard_transparency_body">O LIBERTA atua localmente sobre consultas comuns de endereço (DNS UDP/53). Ele não lê páginas HTTPS, não impede a remoção pelas Configurações do Android e não bloqueia DNS criptografado ou acesso direto por IP.</string>
+    <string name="dashboard_btn_privacy_and_limits">Ver privacidade e detalhes</string>
+    <string name="dashboard_btn_recovery_shortcut">Abrir ajuda e recuperação</string>
+
+    <!-- Diálogo de ativação e consentimento -->
+    <string name="activate_choice_title">Como você prefere ativar?</string>
+    <string name="activate_choice_message">Você pode ativar a proteção agora ou configurar antes um PIN com uma pessoa de confiança.\n\nO PIN atua apenas dentro do LIBERTA e não impede alterações pelas Configurações do Android.</string>
+    <string name="activate_choice_configure_pin">Configurar PIN antes</string>
+    <string name="activate_choice_without_pin">Ativar agora sem PIN</string>
+    <string name="activate_choice_cancel">Cancelar</string>
+
+    <string name="vpn_consent_explain_title">Autorização oficial do Android</string>
+    <string name="vpn_consent_explain_message">Na próxima tela, o Android pedirá sua permissão para criar uma VPN local.\n\nEssa VPN não envia seus dados pela internet: ela apenas filtra endereços de apostas no próprio aparelho.</string>
+    <string name="vpn_consent_explain_continue">Continuar</string>
+
+    <string name="deactivate_no_pin_title">Desativar proteção agora?</string>
+    <string name="deactivate_no_pin_message">Sem PIN de confiança configurado, a proteção será desligada imediatamente. Você pode reativá-la a qualquer momento pelo painel.</string>
+    <string name="deactivate_no_pin_confirm">Desativar proteção</string>
+    <string name="deactivate_keep_protected">Continuar protegido</string>
+
+    <!-- Administração por pessoa de confiança -->
+    <string name="trusted_screen_title">Pessoa de confiança</string>
+    <string name="trusted_intro_title">Apoio compartilhado e voluntário</string>
+    <string name="trusted_intro_body">Você pode definir um PIN numérico (de 8 a 12 dígitos) junto de alguém de confiança — como um familiar ou amigo próximo.\n\nCom o PIN ativo, se você decidir desligar o filtro pelo aplicativo, o LIBERTA inicia uma espera de 24 horas. A pessoa de confiança também pode autorizar o desligamento imediato digitando o PIN.</string>
+    <string name="trusted_honesty_note">Transparência: o LIBERTA nunca pede nome, telefone ou conta da pessoa de confiança. O PIN é guardado apenas como resumo criptográfico local e não impede parar ou desinstalar o app pelas Configurações do Android.</string>
+    <string name="trusted_status_configured">Estado atual: PIN de confiança configurado neste aparelho.</string>
+    <string name="trusted_status_not_configured">Estado atual: sem PIN configurado.</string>
+    <string name="trusted_btn_create_pin">Configurar PIN de confiança</string>
+    <string name="trusted_btn_change_pin">Trocar PIN de confiança</string>
+    <string name="trusted_btn_remove_pin">Remover PIN de confiança</string>
+    <string name="trusted_btn_forgot_pin">Esqueci o PIN? Ver recuperação</string>
+
+    <string name="trusted_remove_confirm_title">Remover PIN de confiança?</string>
+    <string name="trusted_remove_confirm_message">Após remover o PIN, o LIBERTA voltará a pedir apenas uma confirmação simples para desligar e cancelará qualquer espera de 24 horas pendente. Para prosseguir, digite o PIN atual.</string>
+    <string name="trusted_remove_continue">Validar PIN e remover</string>
+
+    <!-- Configuração e validação do PIN -->
+    <string name="pin_setup_create_title">Configurar PIN de confiança</string>
+    <string name="pin_setup_change_title">Trocar PIN de confiança</string>
+    <string name="pin_setup_guidance">Faça esta etapa junto da pessoa de confiança. Peça a ela que escolha e guarde um PIN numérico de 8 a 12 dígitos.\n\nNão use o mesmo PIN de desbloqueio do celular.</string>
+    <string name="pin_setup_field_label">Novo PIN (8 a 12 dígitos)</string>
+    <string name="pin_setup_confirm_label">Confirme o PIN</string>
+    <string name="pin_setup_length_hint_format">%1$d de 8 a 12 dígitos</string>
+    <string name="pin_setup_save">Salvar PIN</string>
+    <string name="pin_setup_saving">Salvando com segurança local…</string>
+    <string name="pin_setup_saved">PIN de confiança configurado neste aparelho.</string>
+    <string name="pin_setup_error_length">Digite um PIN numérico entre 8 e 12 dígitos.</string>
+    <string name="pin_setup_error_mismatch">Os dois PINs digitados não coincidem.</string>
+    <string name="pin_setup_error_save">Não foi possível salvar o PIN neste aparelho.</string>
+
+    <string name="pin_verify_title_current">PIN atual</string>
+    <string name="pin_verify_msg_current">Peça à pessoa de confiança para inserir o PIN atual.</string>
+    <string name="pin_verify_title_remove">Confirmar remoção do PIN</string>
+    <string name="pin_verify_msg_remove">Peça à pessoa de confiança para inserir o PIN atual para concluir a remoção.</string>
+    <string name="pin_verify_title_exception">Autorização da pessoa de confiança</string>
+    <string name="pin_verify_msg_exception">Peça à pessoa que configurou a proteção para inserir o PIN. O código nunca é salvo em texto nem enviado pela internet.</string>
+    <string name="pin_verify_field_hint">PIN numérico (8 a 12 dígitos)</string>
+    <string name="pin_verify_submit">Verificar PIN</string>
+    <string name="pin_verify_checking">Verificando PIN localmente…</string>
+    <string name="pin_verify_invalid">PIN incorreto. A proteção continua ativa.</string>
+    <string name="pin_verify_locked_format">Muitas tentativas incorretas. Aguarde aproximadamente %1$s antes de tentar novamente ou use a recuperação pelas Configurações do Android.</string>
+    <string name="pin_verify_not_configured">Não há PIN configurado neste aparelho.</string>
+    <string name="pin_verify_error_generic">Não foi possível validar o PIN neste aparelho.</string>
+    <string name="pin_removed_success">PIN removido e eventual solicitação pendente cancelada.</string>
+    <string name="pin_removed_error">Não foi possível salvar a remoção do PIN.</string>
+
+    <!-- Solicitação de desativação e contagem regressiva 24h -->
+    <string name="deactivation_screen_title">Solicitação de desativação</string>
+    <string name="deactivation_start_title">Deseja pedir a desativação?</string>
+    <string name="deactivation_start_body">Ao confirmar, o LIBERTA inicia uma espera voluntária de 24 horas.\n\nDurante esse tempo, a proteção continua ativa e você pode cancelar a solicitação com um toque, sem precisar do PIN.</string>
+    <string name="deactivation_start_cta">Iniciar espera de 24 horas</string>
+    <string name="deactivation_pending_title">Espera de 24 horas em andamento</string>
+    <string name="deactivation_pending_body">A proteção continua ativa enquanto você passa por este intervalo de reflexão. Se mudou de ideia, você pode cancelar o pedido agora mesmo.</string>
+    <string name="deactivation_ready_title">Período de 24 horas concluído</string>
+    <string name="deactivation_ready_body">O prazo de espera terminou. Você pode confirmar a desativação da proteção ou cancelar para continuar protegido.</string>
+    <string name="deactivation_clock_note">Transparência: o prazo usa o relógio do aparelho. Alterar a hora do celular, limpar dados do app, forçar parada ou desligar a VPN nas Configurações do Android contorna esta espera local.</string>
+    <string name="deactivation_exception_title">Exceção pela pessoa de confiança</string>
+    <string name="deactivation_exception_body">Em caso de necessidade imediata, a pessoa de confiança pode autorizar a desativação na hora digitando o PIN.</string>
+    <string name="deactivation_exception_cta">Desativar agora com PIN</string>
+    <string name="deactivation_exception_confirm_title">Desativar proteção agora?</string>
+    <string name="deactivation_exception_confirm_msg">O PIN foi validado. Deseja interromper a filtragem local do LIBERTA agora?</string>
+    <string name="deactivation_request_saved">Solicitação registrada. A proteção continua ativa durante as 24 horas.</string>
+    <string name="deactivation_request_save_error">Não foi possível salvar a solicitação neste aparelho. A contagem regressiva não foi iniciada.</string>
+    <string name="deactivation_request_cancelled">Solicitação cancelada. Sua proteção continua ativa.</string>
+    <string name="deactivation_request_cancel_error">Não foi possível salvar o cancelamento da solicitação.</string>
+    <string name="deactivation_stop_clear_error">A VPN será interrompida, mas o registro local da solicitação não pôde ser limpo.</string>
+
+    <!-- Configurações -->
+    <string name="settings_screen_title">Configurações</string>
+    <string name="settings_section_protection">Proteção e sistema</string>
+    <string name="settings_item_trusted">Pessoa de confiança e PIN</string>
+    <string name="settings_item_trusted_sub">Criar, trocar ou remover o PIN opcional</string>
+    <string name="settings_always_on_title">VPN sempre ativa (opcional)</string>
+    <string name="settings_always_on_body">Você pode configurar o Android para tentar manter a VPN do LIBERTA ativa mesmo após reiniciar o celular:\n\n1. Toque no botão abaixo para abrir as Configurações de VPN do Android.\n2. Toque na engrenagem ao lado de LIBERTA.\n3. Ative “VPN sempre ativa”.\n\nAtenção: mantenha DESLIGADA a opção “Bloquear conexões sem VPN” (Lockdown). Como o LIBERTA filtra apenas DNS local e não transporta todo o tráfego, o Lockdown pode interromper sua internet.</string>
+    <string name="settings_btn_open_vpn">Abrir Configurações de VPN do Android</string>
+
+    <string name="settings_section_verification">Verificação segura do filtro</string>
+    <string name="settings_verification_body">Para conferir se o filtro está funcionando sem acessar nenhum site real de apostas, use os dois endereços reservados para teste abaixo.\n\nObservação: se o navegador estiver com “DNS seguro (DoH)” ligado, ele pode contornar o teste.</string>
+    <string name="settings_btn_test_blocked">Testar bloqueio seguro (example.com)</string>
+    <string name="settings_btn_test_allowed">Testar navegação normal (example.org)</string>
+    <string name="settings_no_browser">Nenhum navegador disponível para abrir o endereço de teste.</string>
+
+    <string name="settings_section_info">Guia e informações</string>
+    <string name="settings_item_onboarding">Rever apresentação inicial</string>
+    <string name="settings_item_onboarding_sub">Visualizar novamente como o LIBERTA funciona</string>
+    <string name="settings_item_help">Ajuda e recuperação</string>
+    <string name="settings_item_help_sub">Esqueci o PIN, sem rede ou como desligar</string>
+    <string name="settings_item_privacy">Privacidade</string>
+    <string name="settings_item_privacy_sub">O que fica no aparelho e o que nunca coletamos</string>
+    <string name="settings_item_about">Sobre o LIBERTA</string>
+    <string name="settings_item_about_sub">Propósito social, versão e base local</string>
+
+    <!-- Ajuda e recuperação -->
+    <string name="help_screen_title">Ajuda e recuperação</string>
+    <string name="help_intro">O LIBERTA nunca bloqueia seu acesso às Configurações do celular nem exige procedimentos complexos. Veja como resolver situações comuns:</string>
+    <string name="help_forgot_pin_title">Esqueci o PIN da pessoa de confiança</string>
+    <string name="help_forgot_pin_body">Não há cadastro, senha mestre ou recuperação remota. Se a pessoa de confiança esqueceu o PIN e você precisa desligar a proteção, abra as Configurações de VPN do Android pelo botão abaixo e desconecte o LIBERTA.\n\nSe desejar apagar o PIN antigo e recomeçar, também é possível limpar os dados ou desinstalar o aplicativo em Configurações &gt; Aplicativos &gt; LIBERTA. Nunca é necessário restaurar o celular de fábrica.</string>
+    <string name="help_no_internet_title">Fiquei sem internet ou a VPN não inicia</string>
+    <string name="help_no_internet_body">1. Abra as Configurações de VPN do Android e confira se outro aplicativo de VPN está conectado (o Android permite apenas uma VPN por vez).\n2. Confira se a opção “Bloquear conexões sem VPN” está DESLIGADA no perfil do LIBERTA.\n3. Confira se o aparelho está com Wi-Fi ou dados móveis conectados e tente desconectar e ativar novamente.</string>
+    <string name="help_always_on_title">Como desligar “VPN sempre ativa”</string>
+    <string name="help_always_on_body">Se você ativou a VPN sempre ativa no sistema, abra Configurações de VPN do Android, toque na engrenagem ao lado de LIBERTA e desmarque “VPN sempre ativa” e “Bloquear conexões sem VPN”.</string>
+    <string name="help_support_note_title">Sobre apoio pessoal</string>
+    <string name="help_support_note_body">Se as apostas estiverem trazendo sofrimento ou perda de controle, conversar com pessoas próximas ou buscar apoio profissional especializado pode fazer muita diferença. O LIBERTA é apenas um apoio técnico voluntário no aparelho.</string>
+    <string name="help_vpn_settings_fallback">Abra Configurações &gt; Rede e internet (ou Conexões) &gt; VPN no aparelho.</string>
+
+    <!-- Privacidade -->
+    <string name="privacy_screen_title">Informações de privacidade</string>
+    <string name="privacy_hero_title">Privacidade por princípio</string>
+    <string name="privacy_hero_body">O LIBERTA é uma iniciativa social gratuita. Ele foi desenhado para proteger sua privacidade sem contas, sem nuvem e sem rastreamento.</string>
+    <string name="privacy_not_collected_title">O que o LIBERTA nunca coleta</string>
+    <string name="privacy_not_collected_body">• Não exige cadastro, nome, CPF ou e-mail.\n• Não pede nome, telefone nem contato da pessoa de confiança.\n• Não cria nem envia histórico dos sites que você visita.\n• Não lê o conteúdo de páginas HTTPS, mensagens ou senhas.\n• Não exibe anúncios e não comercializa dados.</string>
+    <string name="privacy_local_title">O que fica guardado no seu aparelho</string>
+    <string name="privacy_local_body">• Apenas o estado local da proteção (ativa, desativada ou erro).\n• Se você optar por criar um PIN, apenas um resumo criptográfico com sal aleatório (PBKDF2) e a data de eventual pedido de 24 horas — nunca o PIN em texto.\n• A lista local de domínios vem embarcada no aplicativo e não consulta servidores externos.</string>
+    <string name="privacy_network_title">Como suas consultas de rede circulam</string>
+    <string name="privacy_network_body">Consultas de endereço permitidas seguem pelo protocolo DNS padrão para os servidores da rede em que você já está conectado (sua operadora ou roteador Wi-Fi), da mesma forma que aconteceria sem o filtro.</string>
+
+    <!-- Sobre o LIBERTA -->
+    <string name="about_screen_title">Sobre o LIBERTA</string>
+    <string name="about_mission_title">Nossa missão social</string>
+    <string name="about_mission_body">O LIBERTA é uma iniciativa social independente da GouveaTech criada para oferecer uma barreira prática, respeitosa e gratuita a quem deseja interromper o acesso a sites de apostas e jogos de azar.\n\n100% gratuito, sem anúncios, sem assinaturas e sem comercialização de dados. Não se trata de tratamento médico ou psicológico.</string>
+    <string name="about_version_title">Versão e base local</string>
+    <string name="about_version_format">Versão do aplicativo: %1$s (código %2$d)</string>
+    <string name="about_blocklist_format">Base local embarcada: versão %1$d (%2$s domínios de fonte aberta + regra histórica bet.br)</string>
+    <string name="about_license_note">A lista de terceiros utilizada localmente é preservada com sua licença original (Unlicense) e pode conter falsos positivos ou exigir atualização em futuras versões do aplicativo.</string>
+    <string name="about_limits_title">Limites técnicos conhecidos</string>
+    <string name="about_limits_body">O filtro intercepta apenas consultas DNS convencionais UDP/53 (IPv4 e IPv6). DNS por TCP, DoH, DoT (DNS privado), acesso direto por IP, proxy, outra VPN ou desativação pelas Configurações do Android podem contornar a filtragem.</string>
+
+    <!-- Formatação de tempo -->
+    <string name="time_remaining_hours_minutes">%1$d h %2$02d min</string>
+    <string name="time_remaining_minutes_only">%1$d min</string>
+    <string name="time_remaining_less_than_minute">menos de 1 min</string>
+</resources>

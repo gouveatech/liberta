@@ -1,611 +1,371 @@
 package br.com.gouveatech.liberta
 
-import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.net.VpnService
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
-import android.text.InputFilter
-import android.text.InputType
-import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
-import java.text.DateFormat
-import java.util.Date
-import java.util.concurrent.Executors
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import br.com.gouveatech.liberta.databinding.ActivityMainBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
-class MainActivity : Activity() {
-    private lateinit var statusView: TextView
-    private lateinit var adminStatusView: TextView
+/**
+ * Painel principal do LIBERTA.
+ * Exibe o estado real da proteção local, contagem regressiva de 24 h quando ativa
+ * e atalhos para pessoa de confiança, configurações e ajuda/recuperação.
+ */
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val pinExecutor = Executors.newSingleThreadExecutor()
+    private val uiPrefs by lazy { UiPreferences(this) }
     private val adminStore by lazy {
         AdminProtectionStore(
             getSharedPreferences(AdminProtectionStore.PREFERENCES, MODE_PRIVATE),
         )
     }
-    private val refreshStatusTicker = object : Runnable {
+
+    private val refreshTicker = object : Runnable {
         override fun run() {
-            refreshStatus()
+            refreshUi()
             mainHandler.postDelayed(this, STATUS_REFRESH_INTERVAL_MS)
+        }
+    }
+
+    private val pinSetupForActivationLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            beginVpnConsentFlow()
+        } else {
+            refreshUi()
+        }
+    }
+
+    private val vpnConsentLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        uiPrefs.isAwaitingVpnConsent = false
+        if (result.resultCode == RESULT_OK) {
+            LibertaUiHelpers.startProtectionService(this)
+            refreshSoon()
+        } else {
+            Toast.makeText(this, R.string.onboarding_vpn_denied, Toast.LENGTH_LONG).show()
+            refreshUi()
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(24), dp(20), dp(24))
+        binding.btnMainHelp.setOnClickListener {
+            startActivity(Intent(this, HelpRecoveryActivity::class.java))
+        }
+        binding.btnMainSettings.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        binding.btnMainManageTrusted.setOnClickListener {
+            startActivity(Intent(this, TrustedPersonActivity::class.java))
+        }
+        binding.btnMainPrivacy.setOnClickListener {
+            startActivity(Intent(this, PrivacyActivity::class.java))
+        }
+        binding.btnMainErrorRecovery.setOnClickListener {
+            startActivity(Intent(this, HelpRecoveryActivity::class.java))
+        }
+        binding.btnBannerCancelRequest.setOnClickListener {
+            cancelPendingRequest()
+        }
+        binding.btnBannerDetails.setOnClickListener {
+            startActivity(Intent(this, DeactivationRequestActivity::class.java))
         }
 
-        content.addView(textView("LIBERTA — PoC 0.4.0", 24f), matchWrap())
-        content.addView(
-            textView("Sua vida vale mais.\nUma iniciativa social da GouveaTech.", 16f, topPaddingDp = 6),
-            matchWrap(),
-        )
-        content.addView(
-            textView(
-                "A proteção filtra somente DNS convencional UDP/53 por IPv4 e IPv6. A ativação sempre depende do consentimento oficial da VPN no Android. Não registra consultas, não lê HTTPS e não envia histórico.",
-                16f,
-                topPaddingDp = 18,
-            ),
-            matchWrap(),
-        )
-        content.addView(
-            textView(
-                "Administração por confiança é uma barreira dentro deste app. O PIN não impede parar a VPN nas Configurações, forçar parada, apagar dados ou desinstalar o app. Não equivale a Device Owner nem a uma restrição do Android.",
-                16f,
-                topPaddingDp = 14,
-            ),
-            matchWrap(),
-        )
-        content.addView(
-            textView(
-                "A lista é local e pode estar desatualizada ou conter falsos positivos. example.com é apenas domínio reservado para teste; bet.br aparece como referência histórica, não como classificação jurídica atual.",
-                14f,
-                topPaddingDp = 12,
-            ),
-            matchWrap(),
-        )
-        content.addView(
-            textView(
-                "Consultas permitidas seguem para os resolvedores divulgados pela rede ativa; esse resolvedor recebe o nome consultado. A GouveaTech não recebe essas consultas. DNS seguro/DoH do navegador pode contornar o teste; se alterar essa opção, restaure-a depois.",
-                14f,
-                topPaddingDp = 10,
-            ),
-            matchWrap(),
-        )
-
-        statusView = textView("Status: verificando…", 16f, topPaddingDp = 18)
-        content.addView(statusView, matchWrap())
-        adminStatusView = textView("Administração: verificando…", 14f, topPaddingDp = 8)
-        content.addView(adminStatusView, matchWrap())
-
-        content.addView(button("Ativar proteção") { beginActivation() }, matchWrap())
-        content.addView(button("Desativar proteção…") { beginDeactivation() }, matchWrap())
-        content.addView(button("Configurar / gerenciar PIN de confiança") { manageAdminPin() }, matchWrap())
-        content.addView(button("Orientação para VPN sempre ativa") { showAlwaysOnGuidance() }, matchWrap())
-        content.addView(button("Recuperação pelas Configurações do Android") { showRecoveryGuidance() }, matchWrap())
-        content.addView(
-            button("Testar bloqueio seguro: example.com") {
-                openTestAddress("https://example.com")
-            },
-            matchWrap(),
-        )
-        content.addView(
-            button("Testar navegação normal: example.org") {
-                openTestAddress("https://example.org")
-            },
-            matchWrap(),
-        )
-        content.addView(
-            textView(
-                "A PoC não bloqueia aplicativos. DNS por TCP, DNS criptografado (DoH/DoT), outro resolvedor, acesso direto por IP e outra VPN podem contornar o filtro. Não ative “Bloquear conexões sem VPN”: esta PoC não encaminha o tráfego geral.",
-                14f,
-                topPaddingDp = 18,
-            ),
-            matchWrap(),
-        )
-
-        val scroll = ScrollView(this).apply {
-            addView(
-                content,
-                ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ),
-            )
-        }
-        setContentView(scroll)
-        refreshStatus()
+        refreshUi()
     }
 
     override fun onResume() {
         super.onResume()
-        mainHandler.removeCallbacks(refreshStatusTicker)
-        mainHandler.post(refreshStatusTicker)
+        mainHandler.removeCallbacks(refreshTicker)
+        mainHandler.post(refreshTicker)
     }
 
     override fun onPause() {
-        mainHandler.removeCallbacks(refreshStatusTicker)
+        mainHandler.removeCallbacks(refreshTicker)
         super.onPause()
     }
 
     override fun onDestroy() {
-        mainHandler.removeCallbacks(refreshStatusTicker)
-        pinExecutor.shutdownNow()
+        mainHandler.removeCallbacks(refreshTicker)
         super.onDestroy()
     }
 
-    @Deprecated("Usado para manter a PoC sem dependência de AndroidX Activity.")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQUEST_VPN) return
+    internal fun refreshUi() {
+        val snapshot = ProtectionStatusResolver.readCurrent(this)
+        renderProtectionCard(snapshot)
+        renderReflectionBanner(snapshot)
+        renderTrustedSummary()
+    }
 
-        if (resultCode == RESULT_OK) {
-            startProtectionService()
-        } else {
-            Toast.makeText(this, "A proteção não foi ativada.", Toast.LENGTH_SHORT).show()
+    private fun renderProtectionCard(snapshot: ProtectionSnapshot) {
+        when (snapshot.state) {
+            ProtectionVisualState.ACTIVE -> {
+                binding.ivStatusShield.setImageResource(R.drawable.ic_shield_active)
+                binding.ivStatusShield.contentDescription = getString(R.string.cd_status_active)
+                binding.tvStatusBadge.setBackgroundResource(R.drawable.bg_status_badge_active)
+                binding.tvStatusBadge.setTextColor(
+                    ContextCompat.getColor(this, R.color.liberta_status_active_fg),
+                )
+                binding.tvStatusBadge.text = getString(R.string.dashboard_status_active_badge)
+                binding.tvStatusTitle.text = getString(R.string.dashboard_status_active_title)
+                binding.tvStatusDescription.text = getString(R.string.dashboard_status_active_desc)
+                binding.cardProtectionStatus.strokeColor =
+                    ContextCompat.getColor(this, R.color.liberta_status_active_border)
+                binding.btnMainErrorRecovery.visibility = View.GONE
+
+                if (adminStore.isConfigured) {
+                    val hasRequest = adminStore.disableRequestedAtMs > 0L
+                    binding.btnMainProtectionAction.text = getString(
+                        if (hasRequest) {
+                            R.string.dashboard_btn_manage_request
+                        } else {
+                            R.string.dashboard_btn_request_deactivation
+                        },
+                    )
+                    binding.btnMainProtectionAction.setOnClickListener {
+                        startActivity(Intent(this, DeactivationRequestActivity::class.java))
+                    }
+                } else {
+                    binding.btnMainProtectionAction.text =
+                        getString(R.string.dashboard_btn_deactivate_no_pin)
+                    binding.btnMainProtectionAction.setOnClickListener {
+                        confirmImmediateDeactivationWithoutPin()
+                    }
+                }
+                binding.btnMainProtectionAction.isEnabled = true
+            }
+
+            ProtectionVisualState.STARTING -> {
+                binding.ivStatusShield.setImageResource(R.drawable.ic_shield_active)
+                binding.ivStatusShield.contentDescription = getString(R.string.cd_status_active)
+                binding.tvStatusBadge.setBackgroundResource(R.drawable.bg_status_badge_active)
+                binding.tvStatusBadge.setTextColor(
+                    ContextCompat.getColor(this, R.color.liberta_status_active_fg),
+                )
+                binding.tvStatusBadge.text = getString(R.string.dashboard_status_starting_badge)
+                binding.tvStatusTitle.text = getString(R.string.dashboard_status_starting_title)
+                binding.tvStatusDescription.text =
+                    getString(R.string.dashboard_status_starting_desc)
+                binding.cardProtectionStatus.strokeColor =
+                    ContextCompat.getColor(this, R.color.liberta_status_active_border)
+                binding.btnMainProtectionAction.text =
+                    getString(R.string.dashboard_status_starting_badge)
+                binding.btnMainProtectionAction.isEnabled = false
+                binding.btnMainErrorRecovery.visibility = View.GONE
+            }
+
+            ProtectionVisualState.AWAITING_CONSENT -> {
+                binding.ivStatusShield.setImageResource(R.drawable.ic_shield_reflection)
+                binding.ivStatusShield.contentDescription =
+                    getString(R.string.cd_status_inactive)
+                binding.tvStatusBadge.setBackgroundResource(R.drawable.bg_status_badge_warning)
+                binding.tvStatusBadge.setTextColor(
+                    ContextCompat.getColor(this, R.color.liberta_status_warning_fg),
+                )
+                binding.tvStatusBadge.text = getString(R.string.dashboard_status_consent_badge)
+                binding.tvStatusTitle.text = getString(R.string.dashboard_status_consent_title)
+                binding.tvStatusDescription.text = getString(R.string.dashboard_status_consent_desc)
+                binding.cardProtectionStatus.strokeColor =
+                    ContextCompat.getColor(this, R.color.liberta_status_warning_border)
+                binding.btnMainProtectionAction.text = getString(R.string.dashboard_btn_activate)
+                binding.btnMainProtectionAction.isEnabled = true
+                binding.btnMainProtectionAction.setOnClickListener { beginActivation() }
+                binding.btnMainErrorRecovery.visibility = View.GONE
+            }
+
+            ProtectionVisualState.ERROR -> {
+                binding.ivStatusShield.setImageResource(R.drawable.ic_shield_error)
+                binding.ivStatusShield.contentDescription = getString(R.string.cd_status_error)
+                binding.tvStatusBadge.setBackgroundResource(R.drawable.bg_status_badge_error)
+                binding.tvStatusBadge.setTextColor(
+                    ContextCompat.getColor(this, R.color.liberta_status_error_fg),
+                )
+                binding.tvStatusBadge.text = getString(R.string.dashboard_status_error_badge)
+                binding.tvStatusTitle.text = getString(R.string.dashboard_status_error_title)
+                val errorName = snapshot.lastErrorClass.orEmpty()
+                binding.tvStatusDescription.text =
+                    getString(R.string.dashboard_status_error_desc, errorName)
+                binding.cardProtectionStatus.strokeColor =
+                    ContextCompat.getColor(this, R.color.liberta_status_error_border)
+                binding.btnMainProtectionAction.text = getString(R.string.dashboard_btn_activate)
+                binding.btnMainProtectionAction.isEnabled = true
+                binding.btnMainProtectionAction.setOnClickListener { beginActivation() }
+                binding.btnMainErrorRecovery.visibility = View.VISIBLE
+            }
+
+            ProtectionVisualState.INACTIVE -> {
+                binding.ivStatusShield.setImageResource(R.drawable.ic_shield_inactive)
+                binding.ivStatusShield.contentDescription = getString(R.string.cd_status_inactive)
+                binding.tvStatusBadge.setBackgroundResource(R.drawable.bg_status_badge_inactive)
+                binding.tvStatusBadge.setTextColor(
+                    ContextCompat.getColor(this, R.color.liberta_status_inactive_fg),
+                )
+                binding.tvStatusBadge.text = getString(R.string.dashboard_status_inactive_badge)
+                binding.tvStatusTitle.text = getString(R.string.dashboard_status_inactive_title)
+                binding.tvStatusDescription.text =
+                    getString(R.string.dashboard_status_inactive_desc)
+                binding.cardProtectionStatus.strokeColor =
+                    ContextCompat.getColor(this, R.color.liberta_outline)
+                binding.btnMainProtectionAction.text = getString(R.string.dashboard_btn_activate)
+                binding.btnMainProtectionAction.isEnabled = true
+                binding.btnMainProtectionAction.setOnClickListener { beginActivation() }
+                binding.btnMainErrorRecovery.visibility = View.GONE
+            }
         }
-        refreshStatusSoon()
+    }
+
+    private fun renderReflectionBanner(snapshot: ProtectionSnapshot) {
+        val requestAt = adminStore.disableRequestedAtMs
+        val shouldShow = adminStore.isConfigured &&
+            requestAt > 0L &&
+            (snapshot.state == ProtectionVisualState.ACTIVE || snapshot.state == ProtectionVisualState.STARTING)
+
+        if (!shouldShow) {
+            binding.cardReflectionBanner.visibility = View.GONE
+            return
+        }
+
+        binding.cardReflectionBanner.visibility = View.VISIBLE
+        val now = System.currentTimeMillis()
+        val remainingMs = AdminProtectionPolicy.remainingMs(requestAt, now)
+        val deadlineMs = AdminProtectionPolicy.deadline(requestAt)
+        val total = AdminProtectionPolicy.REFLECTION_PERIOD_MS.toDouble()
+        val elapsedPercent = (((total - remainingMs.toDouble()) / total) * 100.0)
+            .toInt()
+            .coerceIn(0, 100)
+        binding.progressReflectionBanner.progress = elapsedPercent
+
+        if (remainingMs > 0L) {
+            binding.tvReflectionBannerTitle.text = getString(R.string.dashboard_reflection_title)
+            binding.tvReflectionBannerRemaining.text = getString(
+                R.string.dashboard_reflection_remaining_format,
+                LibertaUiHelpers.formatRemainingDuration(this, remainingMs),
+            )
+            binding.tvReflectionBannerDeadline.text = getString(
+                R.string.dashboard_reflection_deadline_format,
+                LibertaUiHelpers.formatDeadline(deadlineMs),
+            )
+            binding.tvReflectionBannerDeadline.visibility = View.VISIBLE
+            binding.btnBannerDetails.text = getString(R.string.dashboard_btn_manage_request)
+        } else {
+            binding.tvReflectionBannerTitle.text =
+                getString(R.string.dashboard_reflection_ready_title)
+            binding.tvReflectionBannerRemaining.text =
+                getString(R.string.dashboard_reflection_ready_desc)
+            binding.tvReflectionBannerDeadline.visibility = View.GONE
+            binding.btnBannerDetails.text = getString(R.string.dashboard_btn_confirm_stop_ready)
+        }
+    }
+
+    private fun renderTrustedSummary() {
+        binding.tvTrustedSummary.text = getString(
+            if (adminStore.isConfigured) {
+                R.string.dashboard_trusted_configured
+            } else {
+                R.string.dashboard_trusted_not_configured
+            },
+        )
     }
 
     private fun beginActivation() {
         if (adminStore.isConfigured) {
-            requestVpnConsent()
+            beginVpnConsentFlow()
             return
         }
 
-        AlertDialog.Builder(this)
-            .setTitle("Ativação voluntária")
-            .setMessage(
-                "Você pode ativar sem PIN ou configurar um PIN escolhido por uma pessoa de confiança. O PIN só acrescenta fricção dentro do app; não bloqueia os controles do Android nem a desinstalação.",
-            )
-            .setPositiveButton("Configurar PIN") { _, _ ->
-                showNewPinDialog(isInitialSetup = true) { requestVpnConsent() }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.activate_choice_title)
+            .setMessage(R.string.activate_choice_message)
+            .setPositiveButton(R.string.activate_choice_configure_pin) { _, _ ->
+                val intent = Intent(this, PinSetupActivity::class.java)
+                    .putExtra(PinSetupActivity.EXTRA_MODE, PinSetupActivity.MODE_CREATE)
+                pinSetupForActivationLauncher.launch(intent)
             }
-            .setNeutralButton("Ativar sem PIN") { _, _ -> requestVpnConsent() }
-            .setNegativeButton("Cancelar", null)
+            .setNeutralButton(R.string.activate_choice_without_pin) { _, _ ->
+                beginVpnConsentFlow()
+            }
+            .setNegativeButton(R.string.activate_choice_cancel, null)
             .show()
     }
 
-    private fun requestVpnConsent() {
-        val consent = VpnService.prepare(this)
-        if (consent == null) {
-            startProtectionService()
-        } else {
-            @Suppress("DEPRECATION")
-            startActivityForResult(consent, REQUEST_VPN)
-        }
-    }
-
-    private fun startProtectionService() {
-        val intent = Intent(this, FilterVpnService::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent)
-        } else {
-            startService(intent)
-        }
-        refreshStatusSoon()
-    }
-
-    private fun beginDeactivation() {
-        if (!adminStore.isConfigured) {
-            AlertDialog.Builder(this)
-                .setTitle("Desativar proteção")
-                .setMessage(
-                    "Sem PIN de confiança configurado, a proteção pode ser desativada após esta confirmação. O Android também permite parar ou remover o app pelas Configurações.",
-                )
-                .setPositiveButton("Desativar agora") { _, _ -> stopProtection() }
-                .setNegativeButton("Continuar protegido", null)
-                .show()
+    private fun beginVpnConsentFlow() {
+        val consentIntent = VpnService.prepare(this)
+        if (consentIntent == null) {
+            uiPrefs.isAwaitingVpnConsent = false
+            LibertaUiHelpers.startProtectionService(this)
+            refreshSoon()
             return
         }
 
-        val requestAt = adminStore.disableRequestedAtMs
-        if (requestAt <= 0L) {
-            showStartReflectionDialog()
-            return
-        }
-
-        val now = System.currentTimeMillis()
-        val remainingMs = AdminProtectionPolicy.remainingMs(requestAt, now)
-        if (remainingMs > 0L) {
-            showReflectionPendingDialog(requestAt, remainingMs)
-        } else {
-            showReflectionCompleteDialog()
-        }
-    }
-
-    private fun showStartReflectionDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("Pedir desativação")
-            .setMessage(
-                "A solicitação inicia uma espera local de 24 horas. A VPN continua ativa e você pode cancelar o pedido. Para uma exceção urgente, a pessoa de confiança pode autorizar a desativação imediata com o PIN.",
-            )
-            .setPositiveButton("Iniciar reflexão de 24 h") { _, _ ->
-                val requestAt = adminStore.requestDeactivation(System.currentTimeMillis())
-                if (requestAt != null) {
-                    refreshStatus()
-                    Toast.makeText(this, "Solicitação registrada; a proteção continua ativa.", Toast.LENGTH_LONG)
-                        .show()
-                } else {
-                    Toast.makeText(this, "Não foi possível salvar a solicitação neste aparelho.", Toast.LENGTH_LONG)
-                        .show()
-                }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.vpn_consent_explain_title)
+            .setMessage(R.string.vpn_consent_explain_message)
+            .setPositiveButton(R.string.vpn_consent_explain_continue) { _, _ ->
+                uiPrefs.isAwaitingVpnConsent = true
+                refreshUi()
+                vpnConsentLauncher.launch(consentIntent)
             }
-            .setNeutralButton("Desativar agora com PIN") { _, _ -> verifyPinForImmediateDeactivation() }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(R.string.activate_choice_cancel, null)
             .show()
     }
 
-    private fun showReflectionPendingDialog(requestAt: Long, remainingMs: Long) {
-        val deadline = AdminProtectionPolicy.deadline(requestAt)
-        val deadlineLabel = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-            .format(Date(deadline))
-        AlertDialog.Builder(this)
-            .setTitle("Período de reflexão em andamento")
-            .setMessage(
-                "A desativação voluntária ficará disponível em aproximadamente ${formatRemaining(remainingMs)} (após $deadlineLabel). A VPN continua ativa. Você pode cancelar a solicitação ou usar o PIN da pessoa de confiança para uma exceção imediata.",
-            )
-            .setPositiveButton("Cancelar solicitação") { _, _ ->
-                val cancelled = adminStore.cancelDeactivationRequest()
-                refreshStatus()
-                Toast.makeText(
-                    this,
-                    if (cancelled) "Solicitação cancelada." else "Não foi possível salvar o cancelamento.",
-                    Toast.LENGTH_LONG,
-                ).show()
+    private fun confirmImmediateDeactivationWithoutPin() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.deactivate_no_pin_title)
+            .setMessage(R.string.deactivate_no_pin_message)
+            .setPositiveButton(R.string.deactivate_no_pin_confirm) { _, _ ->
+                stopProtectionService()
             }
-            .setNeutralButton("Desativar agora com PIN") { _, _ -> verifyPinForImmediateDeactivation() }
-            .setNegativeButton("Voltar", null)
+            .setNegativeButton(R.string.deactivate_keep_protected, null)
             .show()
     }
 
-    private fun showReflectionCompleteDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("Período de reflexão concluído")
-            .setMessage(
-                "A solicitação foi aguardada por 24 horas. Confirme se deseja interromper agora a filtragem local. A pessoa de confiança também pode autorizar uma exceção imediata com o PIN.",
-            )
-            .setPositiveButton("Desativar proteção") { _, _ -> stopProtection() }
-            .setNeutralButton("Desativar agora com PIN") { _, _ -> verifyPinForImmediateDeactivation() }
-            .setNegativeButton("Continuar protegido", null)
-            .show()
+    private fun cancelPendingRequest() {
+        val cancelled = adminStore.cancelDeactivationRequest()
+        refreshUi()
+        Toast.makeText(
+            this,
+            if (cancelled) {
+                R.string.deactivation_request_cancelled
+            } else {
+                R.string.deactivation_request_cancel_error
+            },
+            Toast.LENGTH_LONG,
+        ).show()
     }
 
-    private fun verifyPinForImmediateDeactivation() {
-        showPinEntryDialog(
-            title = "Autorização da pessoa de confiança",
-            message = "Peça à pessoa que configurou a proteção para inserir o PIN. O PIN não é transmitido nem salvo em texto.",
-        ) { pin ->
-            runPinOperation(
-                operation = { adminStore.verifyPin(pin, System.currentTimeMillis()) },
-            ) { result ->
-                if (result == PinCheckResult.VALID) {
-                    AlertDialog.Builder(this)
-                        .setTitle("Desativar agora")
-                        .setMessage("O PIN foi validado. Deseja interromper a VPN local agora?")
-                        .setPositiveButton("Desativar proteção") { _, _ -> stopProtection() }
-                        .setNegativeButton("Manter proteção", null)
-                        .show()
-                } else {
-                    showPinFailure(result)
-                }
-            }
-        }
-    }
-
-    private fun stopProtection() {
-        val requestCleared = adminStore.clearDeactivationRequest()
+    private fun stopProtectionService() {
+        val cleared = adminStore.clearDeactivationRequest()
         startService(
             Intent(this, FilterVpnService::class.java)
                 .setAction(FilterVpnService.ACTION_STOP),
         )
-        refreshStatusSoon()
-        if (!requestCleared) {
-            Toast.makeText(this, "A VPN será interrompida, mas o pedido local não pôde ser limpo.", Toast.LENGTH_LONG)
-                .show()
+        refreshSoon()
+        if (!cleared) {
+            Toast.makeText(this, R.string.deactivation_stop_clear_error, Toast.LENGTH_LONG).show()
         }
     }
 
-    private fun manageAdminPin() {
-        if (!adminStore.isConfigured) {
-            showNewPinDialog(isInitialSetup = true)
-            return
-        }
-
-        AlertDialog.Builder(this)
-            .setTitle("PIN da pessoa de confiança")
-            .setMessage(
-                "Trocar ou remover o PIN exige a autorização atual. Remover o PIN também cancela um pedido de desativação pendente.",
-            )
-            .setPositiveButton("Trocar PIN") { _, _ -> changeAdminPin() }
-            .setNeutralButton("Remover PIN") { _, _ -> removeAdminPin() }
-            .setNegativeButton("Cancelar", null)
-            .show()
+    private fun refreshSoon() {
+        mainHandler.postDelayed({ refreshUi() }, STATUS_REFRESH_DELAY_MS)
     }
-
-    private fun changeAdminPin() {
-        showPinEntryDialog("PIN atual", "Peça à pessoa de confiança para inserir o PIN atual.") { currentPin ->
-            runPinOperation({ adminStore.verifyPin(currentPin, System.currentTimeMillis()) }) { result ->
-                if (result == PinCheckResult.VALID) {
-                    showNewPinDialog(isInitialSetup = false)
-                } else {
-                    showPinFailure(result)
-                }
-            }
-        }
-    }
-
-    private fun removeAdminPin() {
-        AlertDialog.Builder(this)
-            .setTitle("Remover administração delegada?")
-            .setMessage(
-                "Depois disso, o app não pedirá o PIN nem aplicará a espera de 24 horas. O consentimento e a VPN do Android continuam sob seu controle.",
-            )
-            .setPositiveButton("Continuar") { _, _ ->
-                showPinEntryDialog("Confirmar remoção", "Insira o PIN atual da pessoa de confiança.") { pin ->
-                    runPinOperation({ adminStore.verifyPin(pin, System.currentTimeMillis()) }) { result ->
-                        if (result == PinCheckResult.VALID) {
-                            val removed = adminStore.removePinAndRequest()
-                            refreshStatus()
-                            Toast.makeText(
-                                this,
-                                if (removed) "PIN removido." else "Não foi possível salvar a remoção do PIN.",
-                                Toast.LENGTH_LONG,
-                            ).show()
-                        } else {
-                            showPinFailure(result)
-                        }
-                    }
-                }
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
-    }
-
-    private fun showNewPinDialog(isInitialSetup: Boolean, onSaved: (() -> Unit)? = null) {
-        showPinFieldsDialog(
-            title = if (isInitialSetup) "Configurar PIN de confiança" else "Trocar PIN de confiança",
-            message =
-                "Faça esta configuração junto da pessoa de confiança. Peça a ela que escolha e guarde um PIN numérico de 8 a 12 dígitos. Não use o PIN de desbloqueio do celular.",
-        ) { pin, confirmation ->
-            runPinOperation(
-                operation = {
-                    if (isInitialSetup) {
-                        adminStore.configurePin(pin, confirmation)
-                    } else {
-                        adminStore.replacePin(pin, confirmation)
-                    }
-                },
-            ) { saved ->
-                if (saved) {
-                    refreshStatus()
-                    Toast.makeText(this, "PIN de confiança configurado neste aparelho.", Toast.LENGTH_LONG)
-                        .show()
-                    onSaved?.invoke()
-                } else {
-                    Toast.makeText(this, "Não foi possível salvar o PIN. Confira se ele tem 8 a 12 dígitos e se as confirmações coincidem.", Toast.LENGTH_LONG)
-                        .show()
-                }
-            }
-        }
-    }
-
-    private fun showPinEntryDialog(title: String, message: String, onSubmit: (String) -> Unit) {
-        val pinInput = pinEditText("PIN numérico")
-        val fields = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(8), dp(24), 0)
-            addView(pinInput, matchWrap())
-        }
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(title)
-            .setMessage(message)
-            .setView(fields)
-            .setPositiveButton("Verificar", null)
-            .setNegativeButton("Cancelar", null)
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val pin = pinInput.text.toString()
-                if (!AdminProtectionPolicy.isValidPin(pin)) {
-                    pinInput.error = "Use de 8 a 12 dígitos."
-                } else {
-                    dialog.dismiss()
-                    onSubmit(pin)
-                }
-            }
-        }
-        dialog.show()
-    }
-
-    private fun showPinFieldsDialog(title: String, message: String, onSubmit: (String, String) -> Unit) {
-        val pinInput = pinEditText("Novo PIN (8 a 12 dígitos)")
-        val confirmationInput = pinEditText("Confirme o PIN")
-        val fields = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(8), dp(24), 0)
-            addView(pinInput, matchWrap())
-            addView(confirmationInput, matchWrap())
-        }
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(title)
-            .setMessage(message)
-            .setView(fields)
-            .setPositiveButton("Salvar PIN", null)
-            .setNegativeButton("Cancelar", null)
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val pin = pinInput.text.toString()
-                val confirmation = confirmationInput.text.toString()
-                when {
-                    !AdminProtectionPolicy.isValidPin(pin) ->
-                        pinInput.error = "Use de 8 a 12 dígitos."
-                    pin != confirmation ->
-                        confirmationInput.error = "Os PINs não coincidem."
-                    else -> {
-                        dialog.dismiss()
-                        onSubmit(pin, confirmation)
-                    }
-                }
-            }
-        }
-        dialog.show()
-    }
-
-    private fun pinEditText(hintText: String): EditText = EditText(this).apply {
-        hint = hintText
-        inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-        filters = arrayOf(InputFilter.LengthFilter(AdminProtectionPolicy.MAX_PIN_DIGITS))
-        gravity = Gravity.CENTER_VERTICAL
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
-        }
-    }
-
-    private fun showPinFailure(result: PinCheckResult) {
-        val message = when (result) {
-            PinCheckResult.TEMPORARILY_LOCKED -> {
-                val waitMs = adminStore.lockoutRemainingMs(System.currentTimeMillis())
-                "Muitas tentativas. Aguarde aproximadamente ${formatRemaining(waitMs)}. Para recuperação, abra as Configurações de VPN do Android."
-            }
-            PinCheckResult.NOT_CONFIGURED -> "Não há PIN configurado. Use a recuperação pelas Configurações do Android."
-            else -> "PIN incorreto. A proteção continua ativa."
-        }
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-    }
-
-    private fun <T> runPinOperation(operation: () -> T, onComplete: (T) -> Unit) {
-        Toast.makeText(this, "Verificando configuração local…", Toast.LENGTH_SHORT).show()
-        pinExecutor.execute {
-            val result = runCatching(operation)
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                result.fold(
-                    onSuccess = onComplete,
-                    onFailure = {
-                        Toast.makeText(this, "Falha ao verificar o PIN neste aparelho.", Toast.LENGTH_LONG)
-                            .show()
-                    },
-                )
-            }
-        }
-    }
-
-    private fun showAlwaysOnGuidance() {
-        AlertDialog.Builder(this)
-            .setTitle("VPN sempre ativa — opcional")
-            .setMessage(
-                "Nas Configurações do Android, abra a VPN deste app e ative “VPN sempre ativa” se desejar que o sistema tente iniciá-la após reiniciar. Não ative “Bloquear conexões sem VPN” (Lockdown): esta PoC roteia apenas DNS sintético e não transporta o tráfego geral. O Android sempre mantém controles para o proprietário do aparelho.",
-            )
-            .setPositiveButton("Abrir Configurações de VPN") { _, _ -> openVpnSettings() }
-            .setNegativeButton("Voltar", null)
-            .show()
-    }
-
-    private fun showRecoveryGuidance() {
-        AlertDialog.Builder(this)
-            .setTitle("Recuperação pelo Android")
-            .setMessage(
-                "Se esquecer o PIN, a VPN ficar indisponível ou precisar recuperar conectividade, abra as Configurações de VPN do Android, desligue VPN sempre ativa/Lockdown se estiverem ligados e desconecte esta VPN. Se necessário, use Configurações > Aplicativos para forçar parada ou desinstalar o app. O PIN local não restringe essas ações e não exige restauração de fábrica.",
-            )
-            .setPositiveButton("Abrir Configurações de VPN") { _, _ -> openVpnSettings() }
-            .setNegativeButton("Voltar", null)
-            .show()
-    }
-
-    private fun openVpnSettings() {
-        try {
-            startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
-        } catch (_: Exception) {
-            Toast.makeText(this, "Abra Configurações > Conexões/Redes > VPN no aparelho.", Toast.LENGTH_LONG)
-                .show()
-        }
-    }
-
-    private fun refreshStatus() {
-        val preferences = getSharedPreferences(FilterVpnService.PREFERENCES, MODE_PRIVATE)
-        val active = preferences.getBoolean(FilterVpnService.KEY_ACTIVE, false)
-        val errorClass = preferences.getString(FilterVpnService.KEY_LAST_ERROR, null)
-        statusView.text = when {
-            active -> "Status: proteção local ativa."
-            errorClass != null -> "Status: falha ao iniciar proteção ($errorClass)."
-            else -> "Status: proteção desativada."
-        }
-
-        adminStatusView.text = when {
-            !adminStore.isConfigured ->
-                "Administração: PIN de confiança não configurado; o app pede confirmação simples para desativar."
-            adminStore.disableRequestedAtMs <= 0L ->
-                "Administração: PIN configurado; pedido voluntário de desativação aguarda 24 h."
-            else -> {
-                val requestAt = adminStore.disableRequestedAtMs
-                val remaining = AdminProtectionPolicy.remainingMs(requestAt, System.currentTimeMillis())
-                if (remaining > 0L) {
-                    "Administração: reflexão em andamento (${formatRemaining(remaining)} restantes)."
-                } else {
-                    "Administração: reflexão concluída; desativação voluntária disponível."
-                }
-            }
-        }
-    }
-
-    private fun refreshStatusSoon() {
-        mainHandler.postDelayed({ refreshStatus() }, STATUS_REFRESH_DELAY_MS)
-    }
-
-    private fun formatRemaining(milliseconds: Long): String {
-        val totalMinutes = ((milliseconds.coerceAtLeast(0L) + 59_999L) / 60_000L)
-        return "${totalMinutes / 60} h ${totalMinutes % 60} min"
-    }
-
-    private fun openTestAddress(address: String) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
-        } catch (_: Exception) {
-            Toast.makeText(this, "Não há navegador disponível para o teste.", Toast.LENGTH_LONG)
-                .show()
-        }
-    }
-
-    private fun textView(label: String, sizeSp: Float, topPaddingDp: Int = 0): TextView =
-        TextView(this).apply {
-            text = label
-            textSize = sizeSp
-            if (topPaddingDp > 0) setPadding(0, dp(topPaddingDp), 0, 0)
-        }
-
-    private fun button(label: String, action: () -> Unit): Button = Button(this).apply {
-        text = label
-        gravity = Gravity.CENTER
-        setOnClickListener { action() }
-    }
-
-    private fun matchWrap(): LinearLayout.LayoutParams = LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.MATCH_PARENT,
-        ViewGroup.LayoutParams.WRAP_CONTENT,
-    )
-
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
-        private const val REQUEST_VPN = 10
-        private const val STATUS_REFRESH_INTERVAL_MS = 60_000L
-        private const val STATUS_REFRESH_DELAY_MS = 500L
+        private const val STATUS_REFRESH_INTERVAL_MS = 30_000L
+        private const val STATUS_REFRESH_DELAY_MS = 450L
     }
 }

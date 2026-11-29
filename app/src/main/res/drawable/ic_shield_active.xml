@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <!-- Halo suave -->
+    <path
+        android:fillColor="@color/liberta_teal_soft"
+        android:pathData="M28,2 A26,26 0 1 0 28,54 A26,26 0 1 0 28,2 Z" />
+    <!-- Escudo ativo -->
+    <path
+        android:fillColor="@color/liberta_teal"
+        android:pathData="M28,10 C23.2,10 18.2,11.9 14.8,14.3 C14.2,14.7 13.8,15.3 13.8,16.1 L13.8,26.4 C13.8,35.2 20.1,41.8 28,45 C35.9,41.8 42.2,35.2 42.2,26.4 L42.2,16.1 C42.2,15.3 41.8,14.7 41.2,14.3 C37.8,11.9 32.8,10 28,10 Z" />
+    <!-- Arco do cadeado aberto -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M23.5,25.2 L23.5,21.2 A4.5,4.5 0 0 1 32.5,21.2 L32.5,22.3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.4" />
+    <!-- Corpo do cadeado -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M22.8,25.2 L33.2,25.2 A2.2,2.2 0 0 1 35.4,27.4 L35.4,34 A2.2,2.2 0 0 1 33.2,36.2 L22.8,36.2 A2.2,2.2 0 0 1 20.6,34 L20.6,27.4 A2.2,2.2 0 0 1 22.8,25.2 Z" />
+    <path
+        android:fillColor="@color/liberta_teal"
+        android:pathData="M28,28.5 A1.4,1.4 0 1 0 28,31.3 A1.4,1.4 0 1 0 28,28.5 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M28,30.8 L28,33.2"
+        android:strokeColor="@color/liberta_teal"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.5" />
+</vector>

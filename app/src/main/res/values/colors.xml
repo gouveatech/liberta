@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Identidade principal LIBERTA -->
+    <color name="liberta_teal">#087F73</color>
+    <color name="liberta_teal_dark">#055C53</color>
+    <color name="liberta_teal_light">#269E91</color>
+    <color name="liberta_teal_soft">#E6F4F2</color>
+    <color name="liberta_teal_border">#8EC7C0</color>
+
+    <!-- Apoio secundário -->
+    <color name="liberta_slate_teal">#1E5B70</color>
+    <color name="liberta_slate_teal_soft">#EAF2F5</color>
+
+    <!-- Neutros e superfícies -->
+    <color name="liberta_background">#F7F9F8</color>
+    <color name="liberta_surface">#FFFFFF</color>
+    <color name="liberta_surface_variant">#EEF3F2</color>
+    <color name="liberta_outline">#C5D3D0</color>
+    <color name="liberta_outline_strong">#647673</color>
+
+    <!-- Tipografia (contraste >= 4.5:1 sobre surface/background) -->
+    <color name="liberta_text_primary">#132321</color>
+    <color name="liberta_text_secondary">#435653</color>
+    <color name="liberta_text_on_teal">#FFFFFF</color>
+
+    <!-- Estados semânticos -->
+    <color name="liberta_status_active_bg">#E3F3F0</color>
+    <color name="liberta_status_active_border">#087F73</color>
+    <color name="liberta_status_active_fg">#055C53</color>
+
+    <color name="liberta_status_inactive_bg">#EDF1F0</color>
+    <color name="liberta_status_inactive_border">#647673</color>
+    <color name="liberta_status_inactive_fg">#33413F</color>
+
+    <color name="liberta_status_warning_bg">#FEF6E6</color>
+    <color name="liberta_status_warning_border">#B26A00</color>
+    <color name="liberta_status_warning_fg">#784300</color>
+
+    <color name="liberta_status_error_bg">#FDECEC</color>
+    <color name="liberta_status_error_border">#B33A3A</color>
+    <color name="liberta_status_error_fg">#8C2323</color>
+</resources>

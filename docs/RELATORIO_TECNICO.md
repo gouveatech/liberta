@@ -235,7 +235,7 @@ O diagnóstico da divergência de certificado, a correção do prazo total do en
 
 ## Missão 009 — retomada DNS e homologação prolongada
 
-A análise da falha DNS inicial após reboot, a redução da janela de inicialização do TUN, a retransmissão UDP dentro do orçamento total e os resultados físicos parciais estão em [docs/RELATORIO_MISSAO_009.md](RELATORIO_MISSAO_009.md). No reboot com Always-on, o operador relatou que `example.org` e `example.com` não abriram; a causa exata permanece sem logs pós-boot. Dados móveis com Internet e restauração final do telefone continuam pendentes.
+A análise da falha DNS inicial após reboot, a redução da janela de inicialização do TUN, a retransmissão UDP dentro do orçamento total e os resultados físicos parciais estão em [docs/RELATORIO_MISSAO_009.md](RELATORIO_MISSAO_009.md). O primeiro teste pós-boot foi inconclusivo por erro de grafia; no segundo, o operador relatou o mesmo texto para ambos os domínios, mas o ADB não estava disponível para confirmar as URLs e o estado da VPN. A retomada automática permanece não homologada. Dados móveis com Internet e restauração final do telefone continuam pendentes.
 
 ## Missão 004 — proteção administrativa e integridade
 

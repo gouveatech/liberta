@@ -142,8 +142,9 @@ $env:ANDROID_HOME = $sdk
 $env:ANDROID_USER_HOME = (Join-Path (Get-Location) '.android-user')
 $env:ANDROID_AVD_HOME = (Join-Path (Get-Location) '.avd-home')
 $env:ANDROID_EMULATOR_HOME = (Join-Path (Get-Location) '.android-emulator')
-& "$sdk\emulator\emulator.exe" -avd liberta_api35 -port 5580 -no-window
-& "$sdk\emulator\emulator.exe" -avd liberta_api36 -port 5582 -no-window
+$emulator = Join-Path $sdk 'emulator\emulator.exe'
+Start-Process -FilePath $emulator -ArgumentList @('-avd', 'liberta_api35', '-port', '5580', '-no-window') -WindowStyle Hidden
+Start-Process -FilePath $emulator -ArgumentList @('-avd', 'liberta_api36', '-port', '5582', '-no-window') -WindowStyle Hidden
 ```
 
 ## 9. Code Audit e autoria

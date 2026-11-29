@@ -1,0 +1,10 @@
+.gradle/
+.gradle-home/
+.kotlin/
+.avd-home/
+.android-user/
+.android-emulator/
+local.properties
+build/
+app/build/
+build-manual/

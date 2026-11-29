@@ -10,7 +10,7 @@
 
 Foram implementados diagnóstico operacional local, isolamento e recuperação de sessões VPN, encaminhamento DNS com concorrência limitada, detecção de DNS privado estrito, correções no PIN/prazo de reflexão e ajustes à lista de domínios de teste. A suíte final tem **63 testes aprovados, 0 falhas**; `:app:assembleDebug` foi concluído.
 
-Os AVDs exclusivos do LIBERTA (Android 15/API 35 e Android 16/API 36) passaram pelo smoke com o APK final. Um ensaio de Always-on após reboot/cold start também passou em cada API em uma compilação anterior à última proteção contra parada obsoleta. Essa última correção foi coberta por teste unitário e pelo smoke do APK final, mas o reboot não foi repetido no APK final.
+Os AVDs exclusivos do LIBERTA (Android 15/API 35 e Android 16/API 36) passaram pelo smoke com o APK final. No próprio APK final, três ciclos adicionais de Always-on após reboot passaram: dois no API 36 e um no API 35. O primeiro ciclo do API 36 exigiu reiniciar o mesmo AVD com seus dados preservados após o processo do emulador sair do ADB.
 
 O projeto **continua sem condições de publicação pública**. Os itens REL-01/02, limitações de protocolos, testes prolongados e homologação física permanecem pendentes. Nenhuma ação foi executada no Samsung.
 
@@ -87,19 +87,20 @@ O teste de HTTP foi feito com `toybox nc` para a porta 80; **não comprova naveg
 
 ### Always-on após reboot/cold start
 
-Em uma compilação anterior à proteção final por ticket de parada, cada API passou uma tentativa: bloqueio e DNS permitido foram testados novamente depois que o túnel voltou. O tempo medido vai do pedido de reboot à presença do túnel, não de `sys.boot_completed` à primeira consulta:
+No APK final, o tempo foi medido desde o pedido de reboot até a presença de `tun0`; inclui o boot do Android, não apenas o tempo até `sys.boot_completed`. Depois de cada ciclo, o roteiro repetiu o teste de bloqueio e DNS/HTTP permitido:
 
-- **API 36:** `tun0` retomado em 97 s; o emulador permaneceu acessível ao ADB.
-- **API 35:** o processo do emulador saiu do ADB após `adb reboot`; o roteiro iniciou novamente o mesmo AVD/dados e `tun0` reapareceu em 200 s totais. Isso valida retomada a partir do estado persistido, mas não caracteriza um reboot guest limpo.
+- **API 36, ciclo 1:** `tun0` retomado em 284 s. O guest saiu do ADB; o roteiro iniciou novamente o mesmo AVD com dados preservados. Esse ciclo comprova retomada a partir do estado persistido, mas não um reboot guest contínuo.
+- **API 36, ciclo 2:** `tun0` retomado em 129 s; o guest permaneceu no mesmo processo do emulador.
+- **API 35, ciclo 1:** `tun0` retomado em 92 s; o guest permaneceu no mesmo processo do emulador.
 
-Foram uma tentativa por API, não 20/20. O APK final recebeu smoke sem reboot após a última alteração no ticket de parada. Os estados de DNS privado, Always-on e Lockdown foram restaurados a `null`; o túnel foi desativado pela interface e os AVDs foram encerrados.
+Assim, três ciclos do APK final passaram, mas a meta de 20/20 não foi executada. A recuperação do API 36 após saída do processo AVD foi observada uma vez; os outros dois ciclos mantiveram o processo. Os estados de DNS privado, Always-on e Lockdown foram restaurados a `null`, Wi-Fi/Modo avião ao estado original, a proteção foi encerrada pela interface do app e ambos os AVDs foram desligados.
 
 Durante a preparação, os AVDs apresentaram diálogo transitório de `System UI isn't responding` (API 36) e `Bluetooth keeps stopping` (API 35). O roteiro tratou somente os diálogos conhecidos do emulador. Esses avisos são instabilidade do ambiente virtual e não foram atribuídos ao LIBERTA.
 
 ## 6. Testes não executados e limites
 
 - E2, E3 (200 consultas com upstream artificialmente lento), E4, E5, E6, E7 e E11 completos.
-- Reboots repetidos 20/20; o smoke de Always-on foi uma tentativa por versão.
+- Reboots 20/20; foram concluídos três ciclos do APK final (API 36: dois, API 35: um), descritos acima.
 - TCP/53, DoT/853, DoH, DNS fixo em IP público, acesso direto por IP, outra VPN e Lockdown.
 - Navegação HTTPS/browser de ponta a ponta, Chrome com DNS seguro, testes de portal cativo e rede celular real.
 - Samsung/One UI, TalkBack com áudio, fontes ampliadas, handover Wi-Fi/4G real e recuperação OEM.

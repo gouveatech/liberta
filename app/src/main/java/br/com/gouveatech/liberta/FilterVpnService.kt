@@ -30,6 +30,12 @@ private data class UpstreamNetwork(
     val dnsServers: List<InetAddress>,
 )
 
+private data class PreparedTunnel(
+    val descriptor: android.os.ParcelFileDescriptor,
+    val socket: DatagramSocket?,
+    val network: Network?,
+)
+
 class FilterVpnService : VpnService() {
     private val running = AtomicBoolean(false)
     private val starting = AtomicBoolean(false)
@@ -59,7 +65,7 @@ class FilterVpnService : VpnService() {
         setLastError(null)
         try {
             startForegroundCompat()
-            establishDnsOnlyVpn(startId)
+            beginDnsOnlyVpnSetup(startId)
         } catch (error: Exception) {
             handleStartFailure(error, startId)
         }
@@ -78,62 +84,24 @@ class FilterVpnService : VpnService() {
         super.onDestroy()
     }
 
-    private fun establishDnsOnlyVpn(startId: Int) {
-        val manager = getSystemService(ConnectivityManager::class.java)
-        connectivityManager = manager
-        val initialUpstream = manager.activeNetwork
-            ?.let { network -> readUpstream(manager, network) }
-            ?: findAvailableUpstream(manager)
-        if (initialUpstream != null) {
-            synchronized(upstreamLock) {
-                availableUpstreams[initialUpstream.network] = initialUpstream
-                upstream.set(initialUpstream)
-            }
-        }
-        registerNetworkCallback(manager)
-
-        val selectedUpstream = upstream.get()
-        val initialNetworks: Array<Network> = if (selectedUpstream == null) {
-            emptyArray()
-        } else {
-            arrayOf(selectedUpstream.network)
-        }
-
-        val descriptor = Builder()
-            .setSession(getString(R.string.app_name))
-            .setMtu(1500)
-            .setBlocking(true)
-            .addAddress(TUN_ADDRESS, 32)
-            .addAddress(TUN_ADDRESS_IPV6, 128)
-            .addDnsServer(TUN_DNS)
-            .addDnsServer(TUN_DNS_IPV6)
-            .addRoute(TUN_DNS, 32)
-            .addRoute(TUN_DNS_IPV6, 128)
-            .setUnderlyingNetworks(initialNetworks)
-            .establish() ?: error("Android não criou a interface VPN.")
-
-        val accepted = synchronized(lifecycleLock) {
-            if (starting.get()) {
-                tunDescriptor = descriptor
-                true
-            } else {
-                false
-            }
-        }
-        if (!accepted) {
-            descriptor.close()
-            return
-        }
-        applyUnderlyingNetwork(upstream.get())
-
+    private fun beginDnsOnlyVpnSetup(startId: Int) {
         val setupWorker = Thread(
             {
-                setupDnsSocketAndRun(
-                    descriptor,
-                    startId,
-                )
+                try {
+                    val snapshot = DomainBlocklist.load(
+                        assets.open("blocklists/gambling-shadowwhisperer.txt"),
+                    )
+                    if (starting.get()) {
+                        establishDnsOnlyVpn(
+                            startId = startId,
+                            domainFilter = DomainFilter(snapshot.domains, snapshot.exceptions),
+                        )
+                    }
+                } catch (error: Exception) {
+                    handleStartFailure(error, startId)
+                }
             },
-            "dns-filter-poc",
+            "liberta-vpn-dns",
         ).apply { isDaemon = true }
 
         val shouldStart = synchronized(lifecycleLock) {
@@ -144,7 +112,72 @@ class FilterVpnService : VpnService() {
                 false
             }
         }
-        if (shouldStart) setupWorker.start() else descriptor.close()
+        if (shouldStart) setupWorker.start()
+    }
+
+    private fun establishDnsOnlyVpn(startId: Int, domainFilter: DomainFilter) {
+        if (!starting.get()) return
+
+        val manager = getSystemService(ConnectivityManager::class.java)
+        val initialUpstream = manager.activeNetwork
+            ?.let { network -> readUpstream(manager, network) }
+            ?: findAvailableUpstream(manager)
+        if (initialUpstream != null) {
+            synchronized(upstreamLock) {
+                if (starting.get()) {
+                    availableUpstreams[initialUpstream.network] = initialUpstream
+                    upstream.set(initialUpstream)
+                }
+            }
+        }
+        registerNetworkCallback(manager)
+        if (!starting.get()) return
+
+        val preparedTunnel = synchronized(lifecycleLock) {
+            if (!starting.get()) {
+                null
+            } else {
+                var socket: DatagramSocket? = null
+                try {
+                    val selectedUpstream = upstream.get()
+                    socket = selectedUpstream?.let { createDnsSocket(it.network) }
+                    val initialNetworks: Array<Network> = if (selectedUpstream == null) {
+                        emptyArray()
+                    } else {
+                        arrayOf(selectedUpstream.network)
+                    }
+                    val descriptor = Builder()
+                        .setSession(getString(R.string.app_name))
+                        .setMtu(1500)
+                        .setBlocking(true)
+                        .addAddress(TUN_ADDRESS, 32)
+                        .addAddress(TUN_ADDRESS_IPV6, 128)
+                        .addDnsServer(TUN_DNS)
+                        .addDnsServer(TUN_DNS_IPV6)
+                        .addRoute(TUN_DNS, 32)
+                        .addRoute(TUN_DNS_IPV6, 128)
+                        .setUnderlyingNetworks(initialNetworks)
+                        .establish() ?: error("Android não criou a interface VPN.")
+
+                    dnsSocket = socket
+                    tunDescriptor = descriptor
+                    PreparedTunnel(descriptor, socket, selectedUpstream?.network)
+                } catch (error: Exception) {
+                    socket?.close()
+                    throw error
+                }
+            }
+        }
+        if (preparedTunnel == null) return
+
+        applyUnderlyingNetwork(upstream.get())
+        setupDnsSocketAndRun(
+            descriptor = preparedTunnel.descriptor,
+            initialSocket = preparedTunnel.socket,
+            initialNetwork = preparedTunnel.network,
+            startId = startId,
+            domainFilter = domainFilter,
+        )
     }
 
     @Suppress("DEPRECATION")
@@ -156,32 +189,12 @@ class FilterVpnService : VpnService() {
 
     private fun setupDnsSocketAndRun(
         descriptor: android.os.ParcelFileDescriptor,
+        initialSocket: DatagramSocket?,
+        initialNetwork: Network?,
         startId: Int,
+        domainFilter: DomainFilter,
     ) {
         try {
-            if (!starting.get()) return
-
-            val snapshot = DomainBlocklist.load(
-                assets.open("blocklists/gambling-shadowwhisperer.txt"),
-            )
-            val domainFilter = DomainFilter(snapshot.domains, snapshot.exceptions)
-
-            val initialUpstream = upstream.get()
-            val socket = initialUpstream?.let { createDnsSocket(it.network) }
-            val registered = synchronized(lifecycleLock) {
-                if (starting.get()) {
-                    dnsSocket = socket
-                    true
-                } else {
-                    false
-                }
-            }
-            if (!registered) {
-                socket?.close()
-                descriptor.close()
-                return
-            }
-
             val activated = synchronized(lifecycleLock) {
                 if (!starting.get()) {
                     false
@@ -194,13 +207,9 @@ class FilterVpnService : VpnService() {
                     true
                 }
             }
-            if (!activated) {
-                socket?.close()
-                descriptor.close()
-                return
-            }
+            if (!activated) return
 
-            packetLoop(descriptor, socket, initialUpstream?.network, startId, domainFilter)
+            packetLoop(descriptor, initialSocket, initialNetwork, startId, domainFilter)
         } catch (error: Exception) {
             handleStartFailure(error, startId)
         }
@@ -324,7 +333,6 @@ class FilterVpnService : VpnService() {
     private fun registerNetworkCallback(manager: ConnectivityManager) {
         val callbackThread = HandlerThread("liberta-network-state").apply { start() }
         val callbackHandler = Handler(callbackThread.looper)
-        networkCallbackThread = callbackThread
 
         val request = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
@@ -372,10 +380,23 @@ class FilterVpnService : VpnService() {
             }
         }
         try {
-            manager.registerNetworkCallback(request, callback)
-            networkCallback = callback
+            val registered = synchronized(lifecycleLock) {
+                if (!starting.get()) {
+                    false
+                } else {
+                    connectivityManager = manager
+                    networkCallbackThread = callbackThread
+                    manager.registerNetworkCallback(request, callback)
+                    networkCallback = callback
+                    true
+                }
+            }
+            if (!registered) callbackThread.quitSafely()
         } catch (error: Exception) {
-            networkCallbackThread = null
+            synchronized(lifecycleLock) {
+                if (networkCallback === callback) networkCallback = null
+                if (networkCallbackThread === callbackThread) networkCallbackThread = null
+            }
             callbackThread.quitSafely()
             throw error
         }
@@ -430,13 +451,15 @@ class FilterVpnService : VpnService() {
     }
 
     private fun applyUnderlyingNetwork(selected: UpstreamNetwork?) {
-        if (tunDescriptor == null) return
-        val networks: Array<Network> = if (selected == null) {
-            emptyArray()
-        } else {
-            arrayOf(selected.network)
+        synchronized(lifecycleLock) {
+            if ((!starting.get() && !running.get()) || tunDescriptor == null) return
+            val networks: Array<Network> = if (selected == null) {
+                emptyArray()
+            } else {
+                arrayOf(selected.network)
+            }
+            setUnderlyingNetworks(networks)
         }
-        setUnderlyingNetworks(networks)
     }
 
     private fun forwardQuery(

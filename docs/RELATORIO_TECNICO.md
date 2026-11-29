@@ -233,6 +233,10 @@ Manter o modelo DNS restrito e ampliar a cobertura só após ensaio físico IPv6
 
 O diagnóstico da divergência de certificado, a correção do prazo total do encaminhamento DNS, os resultados da regressão e as limitações ainda pendentes estão em [docs/RELATORIO_MISSAO_008.md](RELATORIO_MISSAO_008.md). A assinatura debug de homologação permanece local e não deve ser usada como chave de produção.
 
+## Missão 009 — retomada DNS e homologação prolongada
+
+A análise da falha DNS inicial após reboot, a redução da janela de inicialização do TUN, a retransmissão UDP dentro do orçamento total e o protocolo de homologação pendente estão em [docs/RELATORIO_MISSAO_009.md](RELATORIO_MISSAO_009.md). A causa física exata da primeira falha permanece não comprovada; o relatório distingue a janela técnica reproduzível da hipótese sobre disponibilidade do upstream.
+
 ## Missão 004 — proteção administrativa e integridade
 
 Implementação e investigação: 29/11/2026. Este incremento permanece local e não altera o provisionamento do Samsung nem reescreve o histórico Git.

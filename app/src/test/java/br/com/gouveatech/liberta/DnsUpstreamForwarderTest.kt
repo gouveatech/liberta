@@ -4,12 +4,35 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DnsUpstreamForwarderTest {
+    @Test
+    fun retransmitsOnceToSameServerAfterFirstDatagramIsLost() {
+        val query = query("example.org")
+        FakeDnsServer(respondOnRequestNumber = 2).use { upstream ->
+            DatagramSocket().use { client ->
+                val startedAt = System.nanoTime()
+                val response = DnsUpstreamForwarder.forward(
+                    socket = client,
+                    query = query,
+                    upstreamDnsServers = listOf(upstream.socketAddress),
+                    timeoutMillis = TOTAL_TIMEOUT_MS,
+                )
+                val elapsedMillis = (System.nanoTime() - startedAt) / NANOS_PER_MILLISECOND
+
+                assertNotNull(response)
+                assertTrue(DnsMessage.isResponseTo(requireNotNull(response), query))
+                assertTrue("The same upstream did not receive a retry", upstream.receivedQueryCount >= 2)
+                assertTrue("Retry exceeded the single query budget", elapsedMillis < 800L)
+            }
+        }
+    }
+
     @Test
     fun fallsBackToResponsiveServerWithinOneTotalBudget() {
         val query = query("example.org")
@@ -73,10 +96,16 @@ class DnsUpstreamForwarderTest {
         }
     }
 
-    private class FakeDnsServer(respond: Boolean) : AutoCloseable {
+    private class FakeDnsServer(
+        private val respondOnRequestNumber: Int?,
+    ) : AutoCloseable {
+        constructor(respond: Boolean) : this(if (respond) 1 else null)
+
         private val socket = DatagramSocket(InetSocketAddress(LOOPBACK, 0))
+        private val receivedQueries = AtomicInteger()
         val socketAddress: InetSocketAddress = InetSocketAddress(LOOPBACK, socket.localPort)
-        private val responseEnabled = respond
+        val receivedQueryCount: Int
+            get() = receivedQueries.get()
         private val worker = Thread({ serve() }, "fake-dns-test-server").apply {
             isDaemon = true
             start()
@@ -93,7 +122,8 @@ class DnsUpstreamForwarderTest {
                 try {
                     val request = DatagramPacket(buffer, buffer.size)
                     socket.receive(request)
-                    if (responseEnabled) {
+                    val requestNumber = receivedQueries.incrementAndGet()
+                    if (respondOnRequestNumber != null && requestNumber >= respondOnRequestNumber) {
                         val query = request.data.copyOf(request.length)
                         val question = DnsMessage.readQuestion(query) ?: continue
                         val response = DnsMessage.errorResponse(query, question, responseCode = 0)

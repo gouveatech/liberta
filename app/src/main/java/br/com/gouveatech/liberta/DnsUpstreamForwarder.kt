@@ -3,6 +3,7 @@ package br.com.gouveatech.liberta
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetSocketAddress
+import java.net.SocketTimeoutException
 
 /** Encaminha uma consulta DNS convencional com um orçamento total de tempo limitado. */
 internal object DnsUpstreamForwarder {
@@ -20,20 +21,44 @@ internal object DnsUpstreamForwarder {
             if (remainingNanos <= 0L) return null
 
             val remainingServers = upstreamDnsServers.size - index
-            val serverDeadlineNanos = System.nanoTime() + remainingNanos / remainingServers
+            val serverStartedAtNanos = System.nanoTime()
+            val serverBudgetNanos = remainingNanos / remainingServers
+            val serverDeadlineNanos = serverStartedAtNanos + serverBudgetNanos
             try {
                 socket.disconnect()
                 socket.connect(upstreamDnsServer)
-                socket.send(DatagramPacket(query, query.size))
+                val queryPacket = DatagramPacket(query, query.size)
+                socket.send(queryPacket)
+                var retransmitted = false
+                val retryAtNanos = serverStartedAtNanos + (serverBudgetNanos / 2)
 
                 while (true) {
+                    if (!retransmitted && System.nanoTime() >= retryAtNanos) {
+                        socket.send(queryPacket)
+                        retransmitted = true
+                    }
+
                     val serverRemainingNanos = serverDeadlineNanos - System.nanoTime()
                     if (serverRemainingNanos <= 0L) break
 
-                    socket.soTimeout = nanosToTimeoutMillis(serverRemainingNanos)
+                    val receiveWindowNanos = if (retransmitted) {
+                        serverRemainingNanos
+                    } else {
+                        minOf(serverRemainingNanos, (retryAtNanos - System.nanoTime()).coerceAtLeast(1L))
+                    }
+                    socket.soTimeout = nanosToTimeoutMillis(receiveWindowNanos)
                     val buffer = ByteArray(MAX_DNS_RESPONSE_BYTES)
                     val packet = DatagramPacket(buffer, buffer.size)
-                    socket.receive(packet)
+                    try {
+                        socket.receive(packet)
+                    } catch (_: SocketTimeoutException) {
+                        if (!retransmitted && serverDeadlineNanos - System.nanoTime() > 0L) {
+                            socket.send(queryPacket)
+                            retransmitted = true
+                            continue
+                        }
+                        break
+                    }
                     val response = packet.data.copyOf(packet.length)
                     if (DnsMessage.isResponseTo(response, query)) return response
                 }

@@ -56,7 +56,7 @@ Os resultados de shell não substituem teste de navegação no Chrome. Nenhuma p
 
 ## Auditoria de conteúdo e hooks
 
-O `gtaudit scan --changed` examinou os seis arquivos alterados e não encontrou ocorrências. O `git-guard status` confirmou `commit-msg`, `pre-commit` e `pre-push` como `ok`; `core.hooksPath` não está sobrescrito. A configuração Git local corresponde à identidade autorizada Angelo Gouvea. O commit local será validado separadamente quanto à autoria após sua criação.
+O `gtaudit scan --changed` examinou os seis arquivos alterados e não encontrou ocorrências. O `git-guard status` confirmou `commit-msg`, `pre-commit` e `pre-push` como `ok`; `core.hooksPath` não está sobrescrito. O commit `765f166` foi validado por `gtaudit git-meta --range HEAD^..HEAD`: um commit verificado, zero achados de autoria.
 
 ## Ambiente e reprodução
 

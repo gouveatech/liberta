@@ -83,6 +83,6 @@ O ambiente disponível foi JDK 25, Gradle 9.1.0 e Android SDK local em `C:\xampp
 - SHA-256 do APK: `CB48B289A225C8CAFDC6BB4428962949044ABE3642D49E7ED4EF8F1EE6A4CA8C`. Assinatura debug válida via APK Signature Scheme v2; certificado SHA-256 `151D6D14EA84C2935242A452F20EAC13BB65EA91820A4262CE03C5951ED34C70`.
 - `adb install -r` não atualizou o Samsung porque o APK final e o package instalado têm assinaturas diferentes (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). O package existente e seus dados foram preservados; não foi feito uninstall nem reset. Portanto, os ensaios físicos anteriores correspondem à instalação já presente, não a este APK final reconstruído.
 - GouveaTech Code Audit `scan --changed`: 0 achados; 1 arquivo textual analisado e 28 PNGs ignorados como binários. `git-guard status`: hooks `commit-msg`, `pre-commit` e `pre-push` ativos; `core.hooksPath` não definido.
-- `git-meta --range origin/main..HEAD` não pôde rodar porque o repositório local não tem remote nem branch `origin/main`. O HEAD de referência e a identidade local configurada foram conferidos; após o commit local, a autoria será validada pela faixa `HEAD^..HEAD`.
+- `git-meta --range origin/main..HEAD` não pôde rodar porque o repositório local não tem remote nem branch `origin/main`. Após o primeiro commit local (`a05470a`), `git-meta --range HEAD^..HEAD` verificou 1 commit e encontrou 0 achados de autoria.
 
 O APK debug permanece somente local. Não publicar repositório nem APK nesta missão.

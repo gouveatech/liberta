@@ -63,6 +63,8 @@ A tela Ajuda e recuperação aponta para a orientação oficial do [Ministério 
 
 ## Licença e distribuição
 
-Não há licença aprovada para o código próprio: `docs/LICENCA_MIT_MINUTA.md` é apenas minuta sujeita a decisão. Os avisos e licenças de componentes externos permanecem em `docs/licenses/`. Não há publicação de repositório, release ou APK nesta etapa.
+O código próprio está preparado sob a **PolyForm Noncommercial License 1.0.0**, em modelo source-available não comercial. A licença não é aprovada pela OSI como open source e não concede licença comercial a terceiros. O aviso de copyright está em [COPYRIGHT.md](COPYRIGHT.md). Bibliotecas e listas externas continuam sob suas próprias licenças, descritas em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e preservadas em [docs/licenses](docs/licenses/).
+
+A minuta MIT foi rejeitada pelo proprietário e não se aplica ao projeto; veja [registro da decisão](docs/LICENCA_MIT_MINUTA.md). A política de privacidade está em minuta para aprovação em português e inglês; os e-mails e a URL previstos ainda não foram confirmados como operacionais. Não há publicação do repositório, release ou APK nesta etapa.
 
 Consulte [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) e [docs/DISTRIBUICAO.md](docs/DISTRIBUICAO.md).

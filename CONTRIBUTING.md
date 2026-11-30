@@ -19,7 +19,13 @@ LIBERTA is a GouveaTech social-impact project. Changes should preserve its volun
 
 ## Authorship and repository integrity
 
-Follow the GouveaTech repository policy and installed hooks. Do not bypass hooks or add unauthorized co-author or sign-off trailers. Never put signing keys, passwords, tokens, AVD data, or local diagnostics in Git. The MIT text under `docs/LICENCA_MIT_MINUTA.md` is not an approved license and must not be moved to `LICENSE` without an explicit decision.
+Follow the GouveaTech repository policy and installed hooks. Do not bypass hooks or add unauthorized co-author or sign-off trailers. Never put signing keys, passwords, tokens, AVD data, or local diagnostics in Git. The MIT proposal under `docs/LICENCA_MIT_MINUTA.md` was rejected; `LICENSE` contains the prepared PolyForm Noncommercial 1.0.0 terms. Do not replace it or change the project's license without the owner's approval.
+
+## Licensing and third-party material
+
+Original LIBERTA code is prepared under the PolyForm Noncommercial License 1.0.0. It is source-available, not OSI-approved open source, and does not grant commercial use. This license does not replace licenses for AndroidX, test dependencies, or the bundled domain list; preserve their notices and license texts in THIRD_PARTY_NOTICES.md and docs/licenses/.
+
+Before proposing third-party code, data, fonts, images, or other assets, identify the source and license and include the required original notices. Contributions must be authored or authorized by the contributor and explicitly offered for distribution with this project's noncommercial terms. Do not include material whose license or provenance is unknown.
 
 ## Project status
 

@@ -1,107 +1,115 @@
-# LIBERTA — minuta de política de privacidade
+# LIBERTA — política de privacidade
 
-**Versão:** 1.0 — minuta para aprovação institucional e revisão jurídica<br>
-**Revisada em:** 30/11/2026<br>
-**Vigência:** não vigente; preencher a data somente após aprovação e publicação<br>
-**URL pública:** `[PREENCHER URL OFICIAL ESTÁVEL ANTES DA DISTRIBUIÇÃO]`
+- **Status:** minuta integral para aprovação; não vigente e não pronta para publicação.
+- **Versão:** 1.0 — Missão 015.
+- **Revisada em:** 30/11/2026.
+- **Vigência:** definir somente após aprovação e publicação.
+- **URL prevista:** https://gouveatech.dev.br/liberta/privacidade — planejada, ainda não publicada.
 
-> Este documento descreve o candidato Android `0.5.0-rc.1` (`versionCode 5`) verificado no código local. É uma minuta, não uma declaração de conformidade jurídica. Não publicar nem usar como política definitiva até preencher os campos institucionais, confirmar os fluxos e aprovar a revisão jurídica.
+> Este texto descreve o candidato Android 0.5.0-rc.1 (versionCode 5) conferido no código local. Os canais de suporte e privacidade estão sendo criados e ainda não foram confirmados como operacionais. Não publicar esta minuta antes de confirmar os canais, disponibilizar a URL, definir as bases legais e o público etário, validar os fluxos e concluir a revisão jurídica.
 
 ## 1. Quem responde pelo LIBERTA
 
-O LIBERTA é uma iniciativa social da GouveaTech. Antes da publicação, deve ser confirmada a entidade que determina as finalidades e os meios do tratamento em cada atividade e preenchidos:
+O LIBERTA é uma iniciativa social da GouveaTech. A entidade responsável prevista para o projeto é **GOUVEATECH SOLUCOES EM SOFTWARE LTDA**, nome comercial **GouveaTech**, CNPJ **67.918.261/0001-66**, município de **Indaiatuba/SP, Brasil**.
 
-- **Controlador ou responsável a confirmar:** `[RAZÃO SOCIAL/NOME E IDENTIFICAÇÃO]`
-- **CNPJ, se aplicável:** `[PREENCHER]`
-- **Endereço institucional:** `[PREENCHER]`
-- **Canal de privacidade e solicitações LGPD:** `[E-MAIL OU FORMULÁRIO OFICIAL A APROVAR]`
-- **Encarregado, se aplicável:** `[IDENTIFICAÇÃO E CANAL, OU JUSTIFICATIVA JURÍDICA PARA DISPENSA]`
+Para fins desta minuta, a GOUVEATECH SOLUCOES EM SOFTWARE LTDA é a controladora proposta dos tratamentos relacionados ao próprio aplicativo. A atribuição de controladora e as bases legais de cada finalidade ainda devem ser confirmadas na aprovação jurídica.
 
-Não foram inventados contatos. Sem esses dados e um canal funcional, esta minuta não está pronta para publicação.
+### Canais institucionais em implantação
 
-## 2. Finalidade e funcionamento
+- Suporte do LIBERTA: **liberta@gouveatech.dev.br** — endereço em criação; não confirmado como operacional.
+- Privacidade e direitos de titulares: **privacidade@gouveatech.dev.br** — endereço em criação; não confirmado como operacional.
+- Página desta política: https://gouveatech.dev.br/liberta/privacidade — URL planejada, não publicada.
 
-O LIBERTA é um aplicativo Android gratuito que permite à pessoa usuária ativar voluntariamente uma barreira local para determinados domínios relacionados a apostas. Não exige cadastro e, nesta versão, não tem serviço de conta, painel remoto ou backend do projeto. A lista de bloqueio é embarcada no aplicativo e funciona offline; esta versão não envia consultas de atualização da lista ao projeto.
+Até confirmação expressa de funcionamento, estes endereços e a URL não devem ser apresentados como canais disponíveis. Esta política não designa os canais do KAFLOW como canais do LIBERTA.
 
-Quando a pessoa autoriza a VPN do Android, o aplicativo processa temporariamente nomes de domínio encontrados em consultas DNS convencionais para compará-los com a lista local. Nomes permitidos são encaminhados ao resolvedor DNS disponibilizado pela rede ativa; consultas correspondentes à lista recebem a resposta de bloqueio implementada pelo aplicativo. Esse processamento transitório não é um histórico de navegação e não é gravado no diagnóstico.
+## 2. O que o aplicativo faz
 
-O filtro não inspeciona o conteúdo HTTPS, não instala certificados de inspeção e não acompanha mensagens, conversas, credenciais ou atividade geral do navegador. DNS privado, DNS sobre HTTPS (DoH), outros protocolos não cobertos, outra VPN e acesso direto por IP podem não passar pelo filtro. O LIBERTA não promete bloqueio integral de todas as formas de acesso.
+O LIBERTA é gratuito, sem anúncios, assinaturas, cadastro obrigatório ou monetização de dados. A pessoa usuária decide se ativa a proteção e concede a autorização do serviço VPN pelo diálogo oficial do Android.
 
-## 3. Informações processadas no aparelho
+Quando a VPN local está ativa, o aplicativo lê temporariamente nomes de domínio presentes em consultas DNS convencionais que passam pelo túnel e compara esses nomes com uma lista incluída no próprio aplicativo. A lista funciona offline e, nesta versão, não é atualizada por um servidor do projeto. Uma consulta permitida é encaminhada aos servidores DNS disponibilizados pela rede Android ativa; uma consulta bloqueada recebe uma resposta local de bloqueio.
 
-### 3.1 Configurações e administração local
+O aplicativo não inspeciona conteúdo HTTPS, não instala certificado de interceptação, não monitora mensagens ou conversas e não captura credenciais. DNS criptografado, outra VPN, proxy, servidor DNS escolhido diretamente e acesso direto por endereço IP podem não passar por este filtro.
 
-O armazenamento privado do aplicativo pode manter escolhas e estado necessários ao funcionamento, incluindo configuração inicial e estado da proteção. Se a administração delegada for configurada, o aplicativo mantém localmente o sal e o resultado derivado do PIN (não o PIN em texto), o algoritmo usado, contador de tentativas e dados temporais necessários ao bloqueio temporário e ao período de reflexão. O PIN aceito tem de 8 a 12 dígitos. O código usa preferências privadas do aplicativo; esta minuta não afirma que esses valores sejam criptografados por uma chave do Android Keystore.
+## 3. Informações processadas localmente
 
-O aplicativo não solicita nem armazena nome, telefone, e-mail ou outra identidade da pessoa de confiança. Ela administra o PIN voluntariamente e fora do aplicativo.
+### 3.1 Configuração e proteção
 
-### 3.2 Diagnóstico operacional local
+O armazenamento privado do aplicativo mantém escolhas de configuração e o estado necessário para a proteção. Se a administração delegada for configurada, o app guarda localmente um salt e o resultado derivado do PIN, o algoritmo, tentativas incorretas, bloqueio temporário, horário e estado de um pedido de desativação. O PIN tem de 8 a 12 dígitos; o app não guarda o PIN em texto simples. O código usa preferências privadas do aplicativo. Esta minuta não afirma que essas preferências sejam criptografadas por uma chave do Android Keystore.
 
-O aplicativo pode registrar eventos técnicos para diagnosticar inicialização e estado do serviço VPN, disponibilidade e tipo geral da rede, mudanças do túnel, tentativas de recuperação, falhas, latência agregada e profundidade da fila. Cada linha pode conter horário civil e monotônico, identificador aleatório de sessão, código de evento, contadores, rótulo de transporte/rede e classe simples de exceção.
+O aplicativo não pede nem armazena nome, telefone ou e-mail da pessoa de confiança. A combinação e o compartilhamento do PIN são feitos voluntariamente fora do aplicativo.
 
-O log não aceita nomes consultados, URLs, endereços IP, conteúdo de pacotes, texto de exceção ou credenciais. O arquivo é limitado a 200 eventos e 64 KiB e, normalmente, descarta registros com mais de 14 dias conforme o relógio do aparelho. Uma mudança do relógio para o passado pode fazer registros com data futura permanecerem até a rotação por quantidade/tamanho. A exportação só ocorre se a pessoa tocar na ação correspondente e escolher um destino no seletor de arquivos do Android. O arquivo exportado contém dados operacionais e horários; a pessoa deve revisá-lo antes de compartilhá-lo. Depois da exportação, o destino escolhido aplica sua própria retenção e controles.
+### 3.2 Diagnóstico operacional
 
-### 3.3 Dados de rede tratados em memória
+O app pode manter um diagnóstico local para identificar eventos operacionais como início do serviço, identificador aleatório da sessão, disponibilidade e tipo geral de rede, estado e mudanças do túnel, falhas, recuperação, latência agregada e profundidade da fila.
 
-Durante a proteção, o nome presente em uma consulta DNS pode ser lido em memória para a decisão local. O aplicativo não o acrescenta ao log nem mantém uma lista de sites visitados. Para nomes permitidos, o resolvedor DNS escolhido pelo Android/rede e a operadora ou administradora dessa rede podem receber a consulta e dados técnicos de rede necessários à resposta, segundo seus próprios serviços e políticas. O LIBERTA não controla nem escolhe necessariamente esse resolvedor.
+Cada entrada contém horário civil e monotônico, identificador aleatório da sessão, código de evento, contadores numéricos, rótulo simples de rede/transporte e, quando houver erro, somente a classe da exceção. O registro não aceita domínios consultados, URLs, endereços IP, conteúdo de pacotes, texto da exceção ou credenciais.
 
-## 4. Dados que o projeto não recebe
+O arquivo retém até 200 entradas e 64 KiB e descarta entradas com mais de 14 dias conforme o relógio do aparelho. Ajustar o relógio para o passado pode fazer um registro com data futura permanecer até a rotação por quantidade ou tamanho. A pessoa pode exportar o arquivo por ação voluntária no seletor de arquivos do Android; o destino escolhido controla sua própria retenção. Revise o arquivo antes de compartilhá-lo.
 
-Na versão descrita, o projeto não recebe um fluxo de telemetria do aplicativo. O LIBERTA não envia ao backend do projeto histórico de navegação, domínios consultados, URLs, endereços IP, conteúdo HTTPS, mensagens, credenciais, PIN, nome/contato da pessoa usuária ou da pessoa de confiança. Não há conta obrigatória, anúncios, assinatura, analytics ou comercialização de dados.
+### 3.3 Consultas DNS em memória
 
-O uso de uma VPN local não significa que o tráfego web seja enviado a um servidor do LIBERTA. A permissão de Internet é usada pelo motor DNS coberto pela implementação e para abrir páginas externas quando a pessoa solicita ajuda.
+O domínio de uma consulta DNS pode ser processado temporariamente em memória para a decisão local. Ele não é gravado no diagnóstico nem usado para criar histórico de navegação. Consultas permitidas são encaminhadas ao resolvedor disponível na rede ativa. Esse resolvedor, a operadora ou a administração da rede podem receber o domínio consultado e dados técnicos necessários à resposta, conforme seus próprios serviços e políticas; eles não são controlados pelo projeto LIBERTA.
 
-## 5. Compartilhamentos e serviços de terceiros
+## 4. Informações que o projeto não recebe
 
-O projeto não recebe nem compartilha rotineiramente os dados locais descritos acima. Há comunicações iniciadas pelo sistema ou pela própria pessoa usuária:
+Na versão descrita, o LIBERTA não mantém conta ou backend e não transmite ao projeto telemetria, consultas DNS, histórico de navegação, URLs, conteúdo HTTPS, mensagens, credenciais, PIN, nome ou contato da pessoa usuária. Não há anúncios, analytics, assinatura nem comercialização de dados. O aplicativo não envia a lista local ou o diagnóstico a um servidor do projeto.
 
-- Android e o fabricante do aparelho fornecem o sistema VPN, a conectividade e os controles do aplicativo, sob as políticas próprias deles.
-- O resolvedor DNS da rede ativa e a operadora/rede podem receber consultas DNS permitidas e metadados de conexão necessários.
-- Ao tocar em Ajuda, o aplicativo pode abrir no navegador a página oficial do Ministério da Saúde sobre apostas e saúde. Ao tocar em CVV 188, abre o discador do Android; o aplicativo não inicia a chamada. Navegador, site e serviço telefônico são independentes e aplicam suas próprias regras.
-- Se a pessoa exportar o diagnóstico, o provedor escolhido no seletor Android recebe o arquivo por ação explícita da pessoa.
+As consultas DNS permitidas seguem para o resolvedor da rede para que nomes de domínio possam ser resolvidos. Isso é comunicação de rede necessária ao funcionamento do DNS, não envio de histórico ao projeto.
 
-Esta versão não declara transferência internacional feita pelo projeto. O tratamento eventualmente realizado por Android, fabricante, rede, navegador, resolvedor, destino escolhido ou serviço externo depende desses provedores e pode ocorrer segundo as condições e a localização dos respectivos serviços.
+## 5. Compartilhamentos e serviços externos
 
-## 6. Permissões, segurança e limitações
+- Android e o fabricante fornecem a VPN, a conectividade e os controles do aparelho, segundo seus próprios termos e políticas.
+- O resolvedor DNS, a operadora ou a rede ativa podem receber consultas DNS permitidas e metadados técnicos de conexão.
+- Ao tocar em Ajuda, o aplicativo pode abrir a orientação do Ministério da Saúde sobre apostas e saúde no navegador. O navegador e o site aplicam suas próprias políticas.
+- Ao tocar na opção CVV, o app abre o discador Android; não inicia a chamada. A operadora e o serviço telefônico aplicam seus próprios termos.
+- Ao exportar o diagnóstico, a pessoa escolhe um destino no seletor Android e inicia a cópia. Esse destino recebe o arquivo e controla sua retenção.
+- Quando os canais LIBERTA entrarem em operação, mensagens enviadas voluntariamente para o suporte ou privacidade serão recebidas pelo serviço de e-mail e pela equipe responsável. A configuração, acesso, retenção e resposta desses canais ainda estão pendentes e devem ser definidos antes da publicação desta política.
 
-O aplicativo declara permissões de Internet e estado da rede e usa o serviço oficial `VpnService`. A proteção só é iniciada após a solicitação e o consentimento apresentados pelo Android. O ícone/indicador de VPN e a notificação do sistema podem tornar a proteção visível. A pessoa pode revogar a autorização pelas configurações do Android.
+O projeto não declara uma transferência internacional própria de dados na versão examinada. O tratamento por Android, fabricante, rede, resolvedor, navegador, provedor de e-mail, destino escolhido ou serviço externo depende desses terceiros e de suas práticas.
 
-Os dados do app ficam na área privada gerenciada pelo Android. O manifesto desativa backup do aplicativo e as regras de backup/transferência excluem os domínios de dados declarados; o comportamento não foi homologado em todos os fabricantes e fluxos de migração. Isso não impede cópia de um arquivo que a pessoa exportou, captura de tela, acesso por aparelho comprometido ou processamento feito pelo sistema e por serviços externos.
+## 6. Finalidades e bases legais
 
-O PIN e o período de reflexão são barreiras internas à interface; não impedem o proprietário do aparelho ou o Android de forçar parada, limpar dados, revogar a VPN ou desinstalar o app. Uma pessoa com acesso privilegiado ao aparelho, malware ou outro aplicativo VPN pode afetar a proteção. O LIBERTA não substitui tratamento médico ou psicológico nem garante que todo acesso a apostas será bloqueado.
+As finalidades técnicas identificadas são aplicar localmente a lista de bloqueio, manter as escolhas de proteção e permitir diagnóstico operacional local. A base legal adequada a cada tratamento, a função da autorização técnica do Android e os procedimentos para solicitações de titulares devem ser confirmados na revisão jurídica. O diálogo VPN do Android é consentimento técnico do sistema e, por si só, não define a base legal da LGPD.
 
-## 7. Retenção, acesso e exclusão
+## 7. Armazenamento, retenção e exclusão
 
-- **Configurações e administração:** permanecem na área privada do app enquanto forem necessárias à configuração e proteção, até a pessoa limpar os dados do aplicativo, desinstalá-lo ou o sistema removê-los. Não há conta remota para sincronização.
-- **Diagnósticos:** a rotação mantém no máximo 200 entradas e 64 KiB e descarta registros com mais de 14 dias conforme o relógio do aparelho; data futura causada por ajuste do relógio pode permanecer até o limite de quantidade/tamanho. A pessoa também pode remover os dados do app pelas configurações Android.
-- **Exportações:** depois de salvar, a exclusão depende do destino escolhido pela pessoa, que deve administrar o arquivo nesse destino.
+- Configurações e administração permanecem no armazenamento privado do app enquanto forem necessárias, até a pessoa limpar os dados, desinstalar o aplicativo ou o sistema removê-los. Não há sincronização com conta remota.
+- O manifesto desativa o backup Android do app. As regras de extração também excluem dados declarados pelo aplicativo; isso não foi homologado em todos os fabricantes e fluxos de migração.
+- Diagnósticos seguem o limite de 200 entradas, 64 KiB e 14 dias descrito acima.
+- Depois que um diagnóstico é exportado, a pessoa administra a cópia no destino escolhido.
 
-Limpar os dados ou desinstalar o LIBERTA também remove configurações e administração delegada e pode interromper a proteção. A pessoa deve conferir a tela VPN do Android e utilizar o procedimento de recuperação do próprio aparelho. O sistema operacional pode manter temporariamente dados técnicos fora do controle do app segundo suas próprias regras.
+Limpar os dados ou desinstalar o app remove a configuração e a administração local e pode interromper a proteção. A pessoa deve conferir as configurações VPN do Android e usar o procedimento de recuperação do aparelho.
 
-## 8. Direitos da pessoa titular
+## 8. Direitos das pessoas titulares
 
-Solicitações relacionadas a dados pessoais devem ser encaminhadas ao canal institucional a preencher no início desta política. Conforme aplicável ao caso e à legislação, a pessoa poderá solicitar confirmação de tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários/excessivos ou tratados em desconformidade, portabilidade conforme regulamentação, eliminação de dados tratados com consentimento nas hipóteses legais, informações sobre compartilhamento, informação sobre consequências de não fornecer consentimento e revogação de consentimento.
+Quando aplicável, a LGPD prevê direitos como confirmação de tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desconformidade, informação sobre compartilhamentos, revogação de consentimento e demais direitos legais.
 
-Como os dados funcionais e diagnósticos desta versão permanecem localmente e não são enviados ao projeto, algumas solicitações podem ser atendidas pela própria pessoa no Android; isso não substitui um canal institucional para dúvidas e direitos aplicáveis. As respostas, verificações de identidade e eventuais limitações devem ser definidas pela entidade responsável e pela revisão jurídica. A ANPD informa que pedidos de titulares devem ser dirigidos primeiro ao controlador; isso não limita outros direitos previstos na legislação.
+Como os dados funcionais e os diagnósticos desta versão permanecem no aparelho e não são enviados ao projeto, algumas ações podem ser feitas pela própria pessoa nas configurações do Android. Para solicitações dirigidas à controladora, use o canal de privacidade depois que **privacidade@gouveatech.dev.br** for confirmado como operacional e esta política estiver publicada. O canal ainda não está disponível; esta pendência impede a publicação do texto definitivo.
 
 ## 9. Crianças e adolescentes
 
-O público pretendido, a faixa etária, a classificação indicativa e a abordagem para crianças e adolescentes ainda precisam ser definidos e revisados antes da distribuição. Esta minuta não afirma autorização para uso por menores, não estabelece base legal específica para esse público e não declara conformidade final. O projeto não deve iniciar distribuição pública antes dessa decisão.
+A faixa etária, a classificação indicativa e a abordagem jurídica para crianças e adolescentes ainda precisam ser definidas. Esta minuta não afirma que o uso por menores esteja autorizado nem estabelece base legal específica para esse público. A distribuição pública deve aguardar essa decisão.
 
-## 10. Alterações e contato
+## 10. Segurança
 
-Uma versão pública deverá informar a data de vigência, versão, URL estável e entidade responsável. Alterações materiais serão comunicadas no canal oficial definido pela GouveaTech. A entidade deverá decidir como informar pessoas que já instalaram o app, considerando que esta versão não possui cadastro nem canal de contato dentro do aplicativo.
+Os dados do app ficam na área privada administrada pelo Android e a permissão de VPN depende de autorização oficial do sistema. O aplicativo não promete resistência contra pessoa proprietária do aparelho, malware ou outra VPN: o Android pode parar o serviço, revogar a VPN, limpar dados ou desinstalar o app. As barreiras de PIN e reflexão são internas ao aplicativo e não são controles administrativos do Android.
 
-**Contato de privacidade:** `[PREENCHER ANTES DA PUBLICAÇÃO]`<br>
-**Responsável/controlador:** `[CONFIRMAR E PREENCHER]`<br>
-**Encarregado, se aplicável:** `[PREENCHER OU REGISTRAR A DECISÃO JURÍDICA]`
+O LIBERTA não intercepta HTTPS, não instala certificados e não transmite histórico de navegação ao projeto. A lista pode ficar desatualizada ou conter falsos positivos e não declara o status jurídico de cada domínio. O aplicativo é apoio tecnológico e não substitui atendimento médico ou psicológico.
 
-## 11. Aprovação necessária
+## 11. Apoio à saúde
 
-Antes de publicar, aprovar: identidade e papel jurídico do responsável; base legal de cada tratamento; canal LGPD e fluxo de atendimento; público etário; URL, data e versão; texto de retenção; descrição definitiva de DNS/backup após revisão de código; e revisão jurídica final. Consentimento do Android para a VPN é uma autorização técnica do sistema e não deve ser apresentado automaticamente como definição da base legal da LGPD.
+A tela Ajuda aponta para a orientação oficial do Ministério da Saúde “Não Aposte Sua Saúde” e disponibiliza uma ação que abre o discador para o CVV. O Ministério orienta a busca por atendimento de saúde; o CVV oferece escuta emocional. São serviços externos, distintos do suporte técnico e do canal de privacidade do LIBERTA. Em uma emergência, procure atendimento de urgência ou SAMU pelo 192. O app não inicia chamadas.
 
-## Referências oficiais
+## 12. Alterações e aprovação
 
-- [Lei nº 13.709/2018 — texto compilado (Planalto)](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).
-- [ANPD — informações para titulares de dados](https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados).
-- [ANPD — Guia orientativo para definições dos agentes de tratamento e do encarregado](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia_agentes_de_tratamento_e_encarregado___defeso_eleitoral.pdf).
+Uma versão pública deverá exibir data de vigência, versão, URL estável, canal de privacidade em funcionamento e identificação aprovada da controladora. Alterações materiais serão descritas na página oficial quando ela estiver publicada.
+
+Antes de tornar esta política vigente, aprovar: identificação da controladora; bases legais por finalidade; e-mails ativos e monitorados; URL publicada; fluxo de atendimento a titulares; faixa etária e classificação; retenção de mensagens recebidas pelos canais; e revisão jurídica final.
+
+## Referências
+
+- Lei nº 13.709/2018 — LGPD, texto compilado: https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+- ANPD — informações para titulares: https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados
+- ANPD — guia sobre agentes de tratamento e encarregado: https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia_agentes_de_tratamento_e_encarregado___defeso_eleitoral.pdf
+- Ministério da Saúde — Não Aposte Sua Saúde: https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-mental/nao-aposte-sua-saude
+- CVV — telefone 188: https://www.cvv.org.br/

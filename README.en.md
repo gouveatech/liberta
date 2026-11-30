@@ -63,6 +63,8 @@ The Help and recovery screen links to the Brazilian Ministry of Health's officia
 
 ## License and distribution
 
-There is no approved license for original code; `docs/LICENCA_MIT_MINUTA.md` is only a draft pending a decision. Third-party notices and licenses remain in `docs/licenses/`. No repository, release, or APK has been published in this phase.
+Original code is prepared under the **PolyForm Noncommercial License 1.0.0**, as source-available noncommercial software. The license is not OSI-approved open source and does not grant commercial rights to third parties. See [COPYRIGHT.md](COPYRIGHT.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); third-party libraries and lists remain under their own licenses in [docs/licenses](docs/licenses/).
+
+The MIT draft was rejected by the owner and does not apply; see [the decision record](docs/LICENCA_MIT_MINUTA.md). The privacy policy is a draft for approval in Portuguese and English; its planned email channels and URL have not been confirmed operational. No repository, release, or APK has been published in this phase.
 
 See [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [distribution documentation](docs/DISTRIBUICAO.md).

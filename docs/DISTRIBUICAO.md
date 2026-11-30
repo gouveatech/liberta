@@ -19,8 +19,9 @@ Identificador Android: `br.com.gouveatech.liberta`, coerente com o domínio inst
 
 ## Checklist de release
 
-- Aprovação do titular para a licença de código próprio; revisar `docs/LICENCA_MIT_MINUTA.md`.
-- Publicar uma política de privacidade aprovada em URL estável, preencher responsável/controlador e canal LGPD; revisar Play listing.
+- Confirmar a aprovação final da licença PolyForm Noncommercial 1.0.0 preparada em LICENSE, aviso de copyright e escopo do código próprio.
+- Aprovar a política de privacidade em português e inglês, definir bases legais e público etário, confirmar que liberta@gouveatech.dev.br e privacidade@gouveatech.dev.br estão operacionais e publicar a URL estável prevista.
+- Preservar THIRD_PARTY_NOTICES.md e os textos de licença de terceiros; a licença PolyForm não se aplica a bibliotecas ou à lista de domínios.
 - Definir apoio oficial e segurança de produto com canais monitorados.
 - Gerar chave exclusiva, proteger backups e validar recuperação; nenhuma chave ainda foi criada.
 - Executar revisão independente de segurança e revisão jurídica do filtro/lista.

@@ -7,7 +7,7 @@ val robolectricSdkRuntime = configurations.create("robolectricSdkRuntime") {
     isCanBeResolved = true
     isTransitive = false
 }
-val prepareRobolectricSdk by tasks.registering(Copy::class) {
+val prepareRobolectricSdk = tasks.register<Copy>("prepareRobolectricSdk") {
     from(robolectricSdkRuntime)
     into(rootProject.file(".robolectric-home/dependencies"))
 }

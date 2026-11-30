@@ -134,3 +134,23 @@ O relatório desta missão foi incluído na varredura integral. O repositório p
 - [Checksums oficiais das distribuições e wrapper JAR](https://gradle.org/release-checksums/).
 - [Compatibilidade oficial do Android Gradle Plugin](https://developer.android.com/build/releases/about-agp) — Gradle mínimo exigido por versão AGP.
 - [Notas oficiais AndroidX Core](https://developer.android.com/jetpack/androidx/releases/core) — Core KTX 1.19.1.
+
+## 11. Fechamento documental solicitado em 30/11/2026
+
+O Samsung não foi acessado nesta etapa. O ciclo real de reflexão começou em 30/11/2026 às 08:49 BRT e segue sem verificação final; não inferir conclusão nem alterar o estado da VPN. Permanecem as pendências físicas da seção 7 e da matriz acima.
+
+### Minutas para aprovação
+
+- `docs/LICENCA_MIT_MINUTA.md` agora contém o texto MIT integral e a decisão de escopo. Está pendente aprovação do titular, ano e arquivos abrangidos. A minuta destaca que a MIT permite venda e não obriga terceiros a manter derivados gratuitos ou sem anúncios; isso não altera a promessa de distribuição oficial do LIBERTA.
+- `docs/PRIVACIDADE_MINUTA.md` agora descreve o tratamento observado no candidato 0.5.0-rc.1, os dados locais, o processamento transitório DNS, terceiros, retenção, exclusão, limitações e direitos. Razão social/titular, canal LGPD, base legal, público etário, URL e revisão jurídica continuam pendentes; campos não foram inventados.
+- `docs/ASSINATURA_RELEASE.md` formaliza a proposta de custódia e um procedimento ainda não executado. A chave de produção não foi gerada e nenhum segredo foi criado ou copiado.
+
+### Proposta de custódia
+
+Destino mestre proposto: cofre corporativo oficial de segredos da GouveaTech, registro `LIBERTA / Produção / Assinatura Android`. Cópia temporária de build candidata: `%LOCALAPPDATA%\GouveaTech\Secrets\LIBERTA\liberta-release.p12`. Backup cifrado candidato: `G:\CAPIVARA\Backups\GouveaTech\LIBERTA\Release\liberta-release.p12.enc`.
+
+O cofre e os diretórios candidatos não foram provisionados. A consulta `manage-bde -status` para C: e G: retornou acesso negado por falta de privilégio administrativo; não se confirmou criptografia de volume nem separação física do backup. `D:\seguro\liberta`, citado no procedimento anterior, não existe. Nenhuma permissão, ACL, criptografia, configuração Git, unidade G: ou backup foi alterado. Não usar os caminhos de arquivo até as condições de criptografia, sincronização, acesso e recuperação serem verificadas e aprovadas.
+
+### Execução e integridade
+
+Não foram repetidos build, testes, auditorias integrais nem ensaios já aprovados. As mudanças desta etapa são somente documentais; nenhuma publicação ou acesso ao Samsung ocorreu. A verificação de conteúdo deve limitar-se aos arquivos alterados antes de eventual commit local, sem repetir a auditoria integral anterior.

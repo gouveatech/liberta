@@ -82,6 +82,8 @@ Os testes físicos foram autorizados pelo operador nesta continuação, mas aind
 
 **Próxima intervenção indispensável:** uma conexão USB única, mantendo a VPN e as opções Always-on/lockdown no estado atual. Se a Depuração USB estiver desligada, será necessária autorização específica para habilitá-la temporariamente e aprovar a chave RSA deste PC; ao terminar, a depuração USB deverá ser desativada. Sem essa sessão, não é possível instalar o APK, iniciar o timer de 24 horas nem validar o telefone.
 
+O operador autorizou a sessão USB, mas informou não dispor de cabo. A verificação ADB após a autorização continuou sem detectar dispositivo; por isso, os testes físicos permanecem bloqueados por indisponibilidade do meio de conexão.
+
 Os resultados virtuais anteriores (20 ciclos de reboot e 8 horas no AVD, relatório da Missão 012) são herdados e não foram repetidos integralmente, conforme solicitado. Eles não substituem homologação Samsung/OEM, consumo de bateria real ou handover de rede celular.
 
 ## 8. Matriz final

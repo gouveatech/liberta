@@ -7,9 +7,9 @@
 
 ## 1. Parecer
 
-O candidato local foi consolidado para validação: wrapper Gradle atualizado, script de build ajustado e regressão completa verde. Não está pronto para distribuição pública. Faltam a homologação física no Samsung, o ciclo real de 24 horas, a chave e assinatura de produção, e a aprovação institucional/jurídica dos documentos de licença e privacidade.
+O candidato local foi consolidado para validação: wrapper Gradle atualizado, script de build ajustado e regressão completa verde. A homologação física começou: o APK `0.5.0-rc.1` foi instalado por atualização preservando o pacote existente, e a filtragem DNS foi validada no Wi-Fi. O ciclo real de 24 horas da administração delegada está em andamento. Não está pronto para distribuição pública. Faltam comprovação de navegação HTTP/HTTPS, acessibilidade, redes móveis, reboot, conclusão do ciclo, assinatura de produção e aprovação institucional/jurídica dos documentos de licença e privacidade.
 
-Nenhum APK ou repositório foi publicado. Nenhuma sessão ADB foi estabelecida nem qualquer ação foi executada no Samsung nesta execução.
+Nenhum APK ou repositório foi publicado. A sessão ADB foi encerrada após a atualização e as verificações; nenhuma configuração de segurança foi alterada.
 
 ## 2. Alterações técnicas
 
@@ -70,19 +70,25 @@ Já existem `README.md`, `README.en.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CHAN
 
 ## 7. Homologação física e ensaios herdados
 
-Os testes físicos foram autorizados pelo operador nesta continuação, mas ainda não puderam começar porque o ADB não tem transporte para o Samsung. Portanto, instalação/atualização preservando dados, TalkBack em aparelho real, Always-on após reboot, Wi-Fi/dados móveis reais e administração delegada física continuam **pendentes**. O ciclo real de reflexão de 24 horas não foi iniciado.
+Os testes físicos foram autorizados pelo operador. O ADB Wi-Fi foi recuperado temporariamente após o operador desconectar o LIBERTA para expor a interface WLAN; a atualização, os probes DNS e o início do ciclo real de 24 horas foram executados. A homologação de navegador e acessibilidade e os ensaios de rede móvel e reboot permanecem **pendentes ou inconclusivos** conforme detalhado abaixo.
 
-### Diagnóstico ADB sem fio
+### Diagnóstico e conexão ADB sem fio
 
-- O PC está em `192.168.0.196/24`. O endereço físico usado anteriormente para o Samsung, `192.168.0.114`, responde a ping e aparece na tabela ARP; a identidade do aparelho não pôde ser confirmada sem uma sessão ADB.
-- O servidor ADB local está ativo, com suporte mDNS habilitado. `adb devices -l` não lista dispositivos e `adb mdns services` não encontrou serviços ADB sem fio.
-- O log local conserva tentativas de reconexão anteriores para `192.168.0.114` nas portas `32895`, `33625`, `37029`, `38771`, `41217`, `41507`, `43273`, `45073` e `45591`; todas as entradas registradas terminaram sem conexão ou com transporte encerrado. Os endpoints previamente informados e a porta legada `5555` também não aceitaram conexão nesta verificação.
-- O endereço enviado nesta continuação, `10.111.0.2:35359` (interface virtual da VPN), expirou sem resposta em uma tentativa TCP/ADB; `adb devices -l` continuou vazio. A consulta de rota do Windows foi negada pelo sistema, portanto não foi possível confirmar a interface de saída.
-- Uma sondagem TCP ampliada foi interrompida porque o executor PowerShell não concluiu de forma confiável; nenhum resultado foi inferido dela. Não foram enviados comandos ADB ao telefone nem alteradas configurações, VPN, consentimento, dados ou aplicativos.
+- O PC está em `192.168.0.196/24`. Com a VPN ativa, mDNS não encontrou serviço ADB e o endereço de túnel `10.111.0.2:35359` expirou sem resposta.
+- Após o operador desligar temporariamente a proteção, o endpoint Wi-Fi informado `192.168.0.114:35359` conectou. `adb devices -l` identificou `SM-A155M`, Android 16/API 36. A sondagem ampla anterior foi interrompida e não foi usada como evidência.
+- Não foi necessária conexão USB. O perfil do Android continuou configurado com Always-on para `br.com.gouveatech.liberta` e Lockdown desligado; após a atualização, o serviço voltou a estabelecer o túnel. Não alterei essas opções.
+- A primeira leitura do estado do usuário retornou `deviceLocked=1`; após a correção do operador, a verificação seguinte retornou `deviceLocked=0` e a tela estava acessível. Não houve tentativa de contornar bloqueio de tela.
 
-**Próxima intervenção indispensável:** uma conexão USB única, mantendo a VPN e as opções Always-on/lockdown no estado atual. Se a Depuração USB estiver desligada, será necessária autorização específica para habilitá-la temporariamente e aprovar a chave RSA deste PC; ao terminar, a depuração USB deverá ser desativada. Sem essa sessão, não é possível instalar o APK, iniciar o timer de 24 horas nem validar o telefone.
+### Homologação física executada em 30/11/2026
 
-O operador autorizou a sessão USB, mas informou não dispor de cabo. A verificação ADB após a autorização continuou sem detectar dispositivo; por isso, os testes físicos permanecem bloqueados por indisponibilidade do meio de conexão.
+- O app instalado era `0.4.0-poc`/versionCode 4. Antes da atualização, os APKs instalado e local foram comparados e tinham o mesmo certificado debug SHA-256 `ca9fb8a5eee795148ef094d67eb51584472b7363ee0b5b08ce9dbc5f33b488c4`.
+- Instalado `0.5.0-rc.1`/versionCode 5 com `adb install -r`; o resultado foi `Success`. `firstInstallTime` permaneceu `2026-11-29 09:33:24`, não foi usado `uninstall` e nenhum comando de limpeza de dados foi executado.
+- Após abrir o app, a interface indicou proteção ativa, o serviço VPN estava em primeiro plano, e o diagnóstico do Android mostrou transporte VPN e uma interface de túnel. Always-on estava configurado para LIBERTA; Lockdown permaneceu desligado.
+- Probes DNS pelo resolvedor do aparelho: `example.org` resolveu; o domínio de teste `blocked.example` não resolveu. São resultados de DNS local via Wi-Fi, não prova de navegação HTTP/HTTPS no navegador.
+- Chrome foi aberto em aba anônima e recebeu `https://example.org` e `http://example.org`. A barra exibiu `example.org`, mas a captura de tela e a árvore de acessibilidade não mostraram o conteúdo da página nem um resultado de carregamento verificável. HTTP/HTTPS ficam **inconclusivos**, sem aprovação presumida.
+- TalkBack, ampliação de fontes, alternância Wi-Fi/dados móveis, reboot, persistência após reboot e testes completos do PIN não foram validados nesta rodada. Nenhuma configuração de acessibilidade ou rede foi alterada.
+- O pedido real de desativação foi iniciado pela interface às **08:49 BRT de 30/11/2026**. A tela mostrou 24 h restantes e previsão de liberação em **01/12/2026 às 08:49 BRT**. Após voltar à tela principal, o banner continuou presente com cerca de 23 h 55 min restantes e a proteção indicada como ativa; o túnel continuava estabelecido. O ciclo permanece **em andamento**, sem resultado final ainda.
+- Não foi feito ensaio prolongado de bateria/estabilidade física.
 
 Os resultados virtuais anteriores (20 ciclos de reboot e 8 horas no AVD, relatório da Missão 012) são herdados e não foram repetidos integralmente, conforme solicitado. Eles não substituem homologação Samsung/OEM, consumo de bateria real ou handover de rede celular.
 
@@ -93,8 +99,8 @@ Os resultados virtuais anteriores (20 ciclos de reboot e 8 horas no AVD, relató
 | Atualizar toolchain Gradle e verificar checksum | **Concluído** |
 | Regressão automatizada e builds Gradle | **Concluído — 65 testes; debug e release unsigned** |
 | APK de produção assinado e checksum | **Bloqueado — depende de keystore externo aprovado e credenciais protegidas** |
-| Homologação final no Samsung | **Bloqueada no momento — ADB Wi-Fi/mDNS sem serviço; uma conexão USB é necessária** |
-| Ciclo real de 24 horas | **Pendente — iniciar depois da conexão física, se não prejudicar o uso normal** |
+| Homologação física no Samsung | **Parcial — atualização e DNS local aprovados; resultado HTTP/HTTPS inconclusivo; acessibilidade, rede móvel e reboot pendentes** |
+| Ciclo real de 24 horas | **Em andamento — iniciado 30/11/2026 às 08:49 BRT; previsão de término 01/12/2026 às 08:49 BRT** |
 | 74 avisos Lint classificados | **Concluído — sem erros; limitações descritas acima** |
 | Licença e política definitivas | **Pendente — aprovação institucional/jurídica e informações do controlador/canal** |
 | Publicação GitHub/site | **Não executada; aguarda aprovação final** |
@@ -116,8 +122,8 @@ Identidade efetiva e proprietário NTFS observados nos diretórios de projeto, `
 GouveaTech Code Audit 1.1.0, somente leitura:
 
 - `scan`: 128 arquivos, 39 binários ignorados, sem achados LOW ou superiores; dois INFO de BOM UTF-8 nos scripts PowerShell de relatórios anteriores.
-- `scan --changed`: seis arquivos rastreados alterados, nenhum achado.
-- `git-meta --range HEAD`: 16 commits, zero achados de autoria.
+- `scan --changed`: um arquivo rastreado (este relatório), nenhum achado.
+- `git-meta --range HEAD`: 19 commits no histórico local antes do commit final deste relatório, zero achados de autoria.
 - `guard.py status`: hooks `commit-msg`, `pre-commit` e `pre-push` ativos; `core.hooksPath` não definido.
 
 O relatório desta missão foi incluído na varredura integral. O repositório permanece sem remote configurado; a verificação de autoria cobriu o histórico local disponível.

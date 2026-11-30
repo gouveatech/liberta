@@ -4,7 +4,7 @@
     <string name="app_name">LIBERTA</string>
     <string name="app_slogan">Sua vida vale mais.</string>
     <string name="app_signature">Uma iniciativa social da GouveaTech.</string>
-    <string name="app_social_commitments">100% gratuito · Sem anúncios · Sem assinaturas · Sem venda de dados</string>
+    <string name="app_social_commitments" formatted="false">100% gratuito · Sem anúncios · Sem assinaturas · Sem venda de dados</string>
 
     <!-- Notificação do serviço VPN -->
     <string name="vpn_notification_channel_name">Proteção local do LIBERTA</string>
@@ -233,7 +233,12 @@
     <string name="help_always_on_title">Como desligar “VPN sempre ativa”</string>
     <string name="help_always_on_body">Se você ativou a VPN sempre ativa no sistema, abra Configurações de VPN do Android, toque na engrenagem ao lado de LIBERTA e desmarque “VPN sempre ativa” e “Bloquear conexões sem VPN”.</string>
     <string name="help_support_note_title">Sobre apoio pessoal</string>
-    <string name="help_support_note_body">Se as apostas estiverem trazendo sofrimento ou perda de controle, conversar com pessoas próximas ou buscar apoio profissional especializado pode fazer muita diferença. O LIBERTA é apenas um apoio técnico voluntário no aparelho.</string>
+    <string name="help_support_note_body">Se as apostas estão causando sofrimento ou sensação de perda de controle, procure uma Unidade Básica de Saúde (UBS), um Centro de Atenção Psicossocial (CAPS) ou um profissional de saúde. O SUS também oferece orientação sobre atendimento em saúde mental. O LIBERTA é um apoio técnico e não substitui tratamento médico ou psicológico.</string>
+    <string name="help_support_sus_button">Apoio do SUS para quem aposta</string>
+    <string name="help_support_cvv_button">Ligar para o CVV — 188</string>
+    <string name="help_support_crisis_note">O CVV oferece apoio emocional gratuito pelo 188, 24 horas por dia; não substitui atendimento de saúde. Em risco imediato à vida ou situação urgente, procure uma UPA/pronto-socorro ou o SAMU pelo 192. O botão do CVV abre o discador; a chamada só começa se você confirmar.</string>
+    <string name="help_support_browser_failed">Não foi possível abrir as informações do SUS. Acesse gov.br/saude no navegador.</string>
+    <string name="help_support_dialer_failed">Não foi possível abrir o discador. Se desejar, disque 188 manualmente.</string>
     <string name="help_vpn_settings_fallback">Abra Configurações &gt; Rede e internet (ou Conexões) &gt; VPN no aparelho.</string>
 
     <!-- Privacidade -->
@@ -250,7 +255,7 @@
     <!-- Sobre o LIBERTA -->
     <string name="about_screen_title">Sobre o LIBERTA</string>
     <string name="about_mission_title">Nossa missão social</string>
-    <string name="about_mission_body">O LIBERTA é uma iniciativa social independente da GouveaTech criada para oferecer uma barreira prática, respeitosa e gratuita a quem deseja interromper o acesso a sites de apostas e jogos de azar.\n\n100% gratuito, sem anúncios, sem assinaturas e sem comercialização de dados. Não se trata de tratamento médico ou psicológico.</string>
+    <string name="about_mission_body" formatted="false">O LIBERTA é uma iniciativa social independente da GouveaTech criada para oferecer uma barreira prática, respeitosa e gratuita a quem deseja interromper o acesso a sites de apostas e jogos de azar.\n\n100% gratuito, sem anúncios, sem assinaturas e sem comercialização de dados. Não se trata de tratamento médico ou psicológico.</string>
     <string name="about_version_title">Versão e base local</string>
     <string name="about_version_format">Versão do aplicativo: %1$s (código %2$d)</string>
     <string name="about_blocklist_format">Base local embarcada: versão %1$d (%2$s domínios de fonte aberta + regra histórica bet.br)</string>

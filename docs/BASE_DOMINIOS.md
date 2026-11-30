@@ -5,7 +5,7 @@
 - **Lista de apostas/cassinos/jogos de azar:** snapshot de 9.703 domínios de `ShadowWhisperer/BlockLists`, arquivo `Lists/Gambling`, revisão `e91b2da538b64f7cb45d01d4ddaee74ea225eb18`, publicada no upstream em 27/11/2026. O arquivo original está em `app/src/main/assets/blocklists/gambling-shadowwhisperer.txt` e a licença original em `docs/licenses/ShadowWhisperer-BlockLists-Unlicense.txt`.
 - **Integridade:** SHA-256 do snapshot: `9d30c925f0880b5da82ce96402e32332cc71bbe2b334903b1e2d5a3e21aea2b1`. O app valida o hash e a contagem antes de iniciar o filtro.
 - **Origem oficial brasileira:** adicionamos a regra de sufixo `bet.br`, sem copiar a planilha de empresas. A página atual do Ministério da Fazenda identifica sua relação como válida “até a vigência da MP nº 1.394/2026”; a MP de 25/09/2026 proibiu a exploração, oferta, intermediação e publicidade de apostas de quota fixa no território nacional. A regra é, portanto, **referência histórica de domínio**, não atestado de autorização atual nem parecer jurídico. O Android bloqueia também qualquer subdomínio terminado nesse sufixo.
-- **Teste seguro:** `example.com` continua bloqueado por ser reservado para documentação e testes.
+- **Teste seguro:** `example.com` é permitido em todas as variantes. O canário reservado `blocked.example` existe somente no build debug e não integra a lista de produção.
 
 ## Licenças e classificação
 

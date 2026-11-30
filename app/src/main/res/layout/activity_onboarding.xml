@@ -91,6 +91,7 @@
                 android:layout_height="156dp"
                 android:layout_marginBottom="20dp"
                 android:adjustViewBounds="true"
+                android:contentDescription="@string/cd_illustration_welcome"
                 android:scaleType="fitCenter"
                 android:src="@drawable/illu_welcome_liberta" />
 

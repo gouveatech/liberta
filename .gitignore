@@ -4,7 +4,13 @@
 .avd-home/
 .android-user/
 .android-emulator/
+.robolectric-home/
 local.properties
+*.jks
+*.keystore
+secrets.properties
+.release-secrets/
+*.apk
 build/
 app/build/
 build-manual/

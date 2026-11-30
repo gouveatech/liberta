@@ -17,6 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.xmlpull.v1.XmlPullParser
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -56,6 +57,38 @@ class LibertaUiFlowTest {
     }
 
     @Test
+    fun legacyBackupRulesExcludeAllPrivateAppDomains() {
+        val parser = context.resources.getXml(R.xml.backup_rules)
+        val excludedDomains = mutableListOf<String>()
+        try {
+            while (parser.next() != XmlPullParser.END_DOCUMENT) {
+                if (parser.eventType == XmlPullParser.START_TAG && parser.name == "exclude") {
+                    assertEquals(".", parser.getAttributeValue(null, "path"))
+                    excludedDomains += parser.getAttributeValue(null, "domain")
+                }
+            }
+        } finally {
+            parser.close()
+        }
+
+        assertEquals(
+            setOf(
+                "root",
+                "file",
+                "database",
+                "sharedpref",
+                "external",
+                "device_root",
+                "device_file",
+                "device_database",
+                "device_sharedpref",
+            ),
+            excludedDomains.toSet(),
+        )
+        assertEquals(9, excludedDomains.size)
+    }
+
+    @Test
     fun onboardingGuidesThroughFourStepsAndSupportsSkippingPin() {
         val activity = Robolectric.buildActivity(OnboardingActivity::class.java).setup().get()
 
@@ -67,17 +100,29 @@ class LibertaUiFlowTest {
             "Bem-vindo ao LIBERTA",
             activity.findViewById<TextView>(R.id.tvStepTitle).text.toString(),
         )
+        assertEquals(
+            activity.getString(R.string.cd_illustration_welcome),
+            activity.findViewById<android.widget.ImageView>(R.id.ivStepIllustration).contentDescription,
+        )
 
         activity.findViewById<Button>(R.id.btnStepPrimary).performClick()
         assertEquals(
             "Passo 2 de 4",
             activity.findViewById<TextView>(R.id.tvStepCounter).text.toString(),
         )
+        assertEquals(
+            activity.getString(R.string.cd_illustration_how_it_works),
+            activity.findViewById<android.widget.ImageView>(R.id.ivStepIllustration).contentDescription,
+        )
 
         activity.findViewById<Button>(R.id.btnStepPrimary).performClick()
         assertEquals(
             "Passo 3 de 4",
             activity.findViewById<TextView>(R.id.tvStepCounter).text.toString(),
+        )
+        assertEquals(
+            activity.getString(R.string.cd_illustration_trusted),
+            activity.findViewById<android.widget.ImageView>(R.id.ivStepIllustration).contentDescription,
         )
 
         // Continuar sem PIN avança para autorização da VPN
@@ -89,6 +134,10 @@ class LibertaUiFlowTest {
         assertEquals(
             "Autorização da VPN do Android",
             activity.findViewById<TextView>(R.id.tvStepTitle).text.toString(),
+        )
+        assertEquals(
+            activity.getString(R.string.cd_illustration_vpn),
+            activity.findViewById<android.widget.ImageView>(R.id.ivStepIllustration).contentDescription,
         )
 
         // Ir para o painel mesmo assim conclui onboarding e abre MainActivity
@@ -229,6 +278,8 @@ class LibertaUiFlowTest {
 
         val help = Robolectric.buildActivity(HelpRecoveryActivity::class.java).setup().get()
         assertNotNull(help.findViewById<Button>(R.id.btnHelpOpenVpnSettings))
+        assertNotNull(help.findViewById<Button>(R.id.btnHelpOpenSus))
+        assertNotNull(help.findViewById<Button>(R.id.btnHelpDialCvv))
 
         val settings = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
         assertNotNull(settings.findViewById<Button>(R.id.btnSettingsOpenVpn))
@@ -238,5 +289,23 @@ class LibertaUiFlowTest {
             View.VISIBLE,
             trusted.findViewById<Button>(R.id.btnTrustedCreatePin).visibility,
         )
+    }
+
+    @Test
+    fun supportActionsOpenOfficialSusInformationAndUseUserConfirmedDialer() {
+        val help = Robolectric.buildActivity(HelpRecoveryActivity::class.java).setup().get()
+
+        help.findViewById<Button>(R.id.btnHelpOpenSus).performClick()
+        val susIntent = shadowOf(help).nextStartedActivity
+        assertEquals(Intent.ACTION_VIEW, susIntent.action)
+        assertEquals(
+            "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-mental/nao-aposte-sua-saude",
+            susIntent.dataString,
+        )
+
+        help.findViewById<Button>(R.id.btnHelpDialCvv).performClick()
+        val dialIntent = shadowOf(help).nextStartedActivity
+        assertEquals(Intent.ACTION_DIAL, dialIntent.action)
+        assertEquals("tel:188", dialIntent.dataString)
     }
 }

@@ -9,7 +9,7 @@
 
 O candidato local foi consolidado para validação: wrapper Gradle atualizado, script de build ajustado e regressão completa verde. Não está pronto para distribuição pública. Faltam a homologação física no Samsung, o ciclo real de 24 horas, a chave e assinatura de produção, e a aprovação institucional/jurídica dos documentos de licença e privacidade.
 
-Nenhum APK ou repositório foi publicado. Nenhuma operação foi feita no Samsung nesta execução.
+Nenhum APK ou repositório foi publicado. Nenhuma sessão ADB foi estabelecida nem qualquer ação foi executada no Samsung nesta execução.
 
 ## 2. Alterações técnicas
 
@@ -70,7 +70,17 @@ Já existem `README.md`, `README.en.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CHAN
 
 ## 7. Homologação física e ensaios herdados
 
-Não foram feitos testes físicos nesta missão: a instrução condiciona o uso do Samsung à disponibilidade e ao consentimento do operador, que não foram confirmados nesta rodada. Portanto, instalação/atualização preservando dados, TalkBack em aparelho real, Always-on após reboot, Wi-Fi/dados móveis reais e administração delegada física continuam **pendentes**. O ciclo real de reflexão de 24 horas não foi iniciado.
+Os testes físicos foram autorizados pelo operador nesta continuação, mas ainda não puderam começar porque o ADB não tem transporte para o Samsung. Portanto, instalação/atualização preservando dados, TalkBack em aparelho real, Always-on após reboot, Wi-Fi/dados móveis reais e administração delegada física continuam **pendentes**. O ciclo real de reflexão de 24 horas não foi iniciado.
+
+### Diagnóstico ADB sem fio
+
+- O PC está em `192.168.0.196/24`. O endereço físico usado anteriormente para o Samsung, `192.168.0.114`, responde a ping e aparece na tabela ARP; a identidade do aparelho não pôde ser confirmada sem uma sessão ADB.
+- O servidor ADB local está ativo, com suporte mDNS habilitado. `adb devices -l` não lista dispositivos e `adb mdns services` não encontrou serviços ADB sem fio.
+- O log local conserva tentativas de reconexão anteriores para `192.168.0.114` nas portas `32895`, `33625`, `37029`, `38771`, `41217`, `41507`, `43273`, `45073` e `45591`; todas as entradas registradas terminaram sem conexão ou com transporte encerrado. Os endpoints previamente informados e a porta legada `5555` também não aceitaram conexão nesta verificação.
+- O endereço enviado nesta continuação, `10.111.0.2:35359` (interface virtual da VPN), expirou sem resposta em uma tentativa TCP/ADB; `adb devices -l` continuou vazio. A consulta de rota do Windows foi negada pelo sistema, portanto não foi possível confirmar a interface de saída.
+- Uma sondagem TCP ampliada foi interrompida porque o executor PowerShell não concluiu de forma confiável; nenhum resultado foi inferido dela. Não foram enviados comandos ADB ao telefone nem alteradas configurações, VPN, consentimento, dados ou aplicativos.
+
+**Próxima intervenção indispensável:** uma conexão USB única, mantendo a VPN e as opções Always-on/lockdown no estado atual. Se a Depuração USB estiver desligada, será necessária autorização específica para habilitá-la temporariamente e aprovar a chave RSA deste PC; ao terminar, a depuração USB deverá ser desativada. Sem essa sessão, não é possível instalar o APK, iniciar o timer de 24 horas nem validar o telefone.
 
 Os resultados virtuais anteriores (20 ciclos de reboot e 8 horas no AVD, relatório da Missão 012) são herdados e não foram repetidos integralmente, conforme solicitado. Eles não substituem homologação Samsung/OEM, consumo de bateria real ou handover de rede celular.
 
@@ -81,8 +91,8 @@ Os resultados virtuais anteriores (20 ciclos de reboot e 8 horas no AVD, relató
 | Atualizar toolchain Gradle e verificar checksum | **Concluído** |
 | Regressão automatizada e builds Gradle | **Concluído — 65 testes; debug e release unsigned** |
 | APK de produção assinado e checksum | **Bloqueado — depende de keystore externo aprovado e credenciais protegidas** |
-| Homologação final no Samsung | **Pendente — requer disponibilidade e consentimento atuais do operador** |
-| Ciclo real de 24 horas | **Pendente — requer consentimento e início no aparelho** |
+| Homologação final no Samsung | **Bloqueada no momento — ADB Wi-Fi/mDNS sem serviço; uma conexão USB é necessária** |
+| Ciclo real de 24 horas | **Pendente — iniciar depois da conexão física, se não prejudicar o uso normal** |
 | 74 avisos Lint classificados | **Concluído — sem erros; limitações descritas acima** |
 | Licença e política definitivas | **Pendente — aprovação institucional/jurídica e informações do controlador/canal** |
 | Publicação GitHub/site | **Não executada; aguarda aprovação final** |

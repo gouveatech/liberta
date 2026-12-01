@@ -1,30 +1,18 @@
-# Limitações técnicas e de proteção
+# Limitações técnicas do LIBERTA
 
-**Candidato local:** `0.5.0-rc.1`. A cobertura depende da versão do Android, das redes e das aplicações instaladas.
+O LIBERTA oferece uma barreira local e voluntária no Android. A cobertura depende da rede, das configurações do aparelho e do caminho usado por cada aplicativo. Não há proteção absoluta.
 
-## Cobertura do filtro
+| Situação | Comportamento e limite |
+| --- | --- |
+| DNS convencional UDP/53 que passa pela VPN | O domínio é comparado à lista local; consultas bloqueadas recebem uma resposta local. |
+| Conteúdo HTTPS, páginas, mensagens e credenciais | Não são inspecionados pelo LIBERTA. |
+| DNS por TCP, DNS privado/DoT e DNS sobre HTTPS/DoH | Podem não passar pelo filtro e contornar a lista. |
+| Servidor DNS configurado diretamente, proxy, outra VPN ou acesso por IP | Podem desviar ou substituir a rota filtrada. |
+| Domínios novos ou alterações nas plataformas | A lista local pode estar desatualizada, deixar domínios de fora ou bloquear um domínio por engano. |
+| Parada da VPN ou remoção do aplicativo | Android e a pessoa proprietária podem interromper a proteção, revogar sua autorização, limpar os dados ou desinstalar o app. |
 
-| Tráfego/cenário | Estado | Consequência |
-|---|---|---|
-| Consulta DNS convencional UDP/53 para os endereços sintéticos da VPN, IPv4/IPv6 | Implementado; cobertura de código automatizada | Os nomes são comparados à lista local; sem conteúdo web inspecionado. |
-| HTTPS e HTTP permitidos | Conexão sai do aparelho normalmente; HTTPS exercitado em AVD por teste instrumentado | O LIBERTA não lê nem altera páginas e certificados TLS. |
-| DNS TCP/53 e TCP/853 | Fora do motor; não homologado como filtrado | Pode contornar a barreira de domínio. |
-| DNS privado do Android / DoT | A configuração estrita conhecida gera estado “proteção limitada”; não é alterada pelo app | Consultas criptografadas não são filtradas pelo motor local. |
-| DoH em navegador/aplicativo | Não interceptado nem universalmente detectável | Pode contornar a lista; políticas variam por aplicativo. |
-| IP direto, proxy, outra VPN | Fora da cobertura | Pode contornar o filtro ou substituir a rota. Android permite uma VPN ativa por perfil/usuário. |
-| Domínios fora da lista ou novos aliases | Não garantido | A lista pode ficar desatualizada ou conter falsos positivos. |
-| Evasão por bloqueio de tráfego sem VPN | Não suportada com segurança | A VPN captura DNS, não transporta todo o tráfego; Lockdown pode interromper a conectividade. |
+O PIN e a espera de 24 horas são controles da interface do aplicativo; não são controles administrativos do Android. Limpar os dados, desinstalar o app ou desativar a VPN pode interromper a proteção. Você pode recuperar o controle nas configurações de VPN do Android e reinstalar o aplicativo pelo canal oficial.
 
-## Administração e recuperação
+O LIBERTA requer Android 7.0 ou superior. A ativação é voluntária e a permissão técnica da VPN pode ser revogada nas configurações do sistema. O aplicativo não bloqueia todo o tráfego de rede; por isso, não ative “Bloquear conexões sem VPN” para depender deste filtro.
 
-O consentimento e a ativação são voluntários. O sistema, a pessoa proprietária e as Configurações Android podem parar a VPN, revogar consentimento, limpar dados ou desinstalar o aplicativo. PIN e espera de 24 horas são controles locais da interface; não protegem contra administrador do aparelho, reinstalação, limpeza dos dados, restauração ou alteração deliberada de relógio. A recuperação oficial é pelas Configurações do Android; não há mecanismo clandestino ou recuperação remota.
-
-Backup em nuvem e transferência Android direta entre dispositivos estão excluídos por `allowBackup=false`, `fullBackupContent` (Android 11 ou anterior) e `dataExtractionRules` (Android 12 ou posterior), inclusive para proteger PIN e pedidos locais de desativação. Transferência multiplataforma introduzida no Android 16 QPR2 não foi testada; não há app LIBERTA para iOS.
-
-Device Owner e Profile Owner não são aplicados. Restrições de pacote só existem para DPC devidamente provisionado e dentro do escopo de gerenciamento. Não se deve inferir que a PoC convencional impede instalação ou execução de outros aplicativos.
-
-## Compatibilidade e homologação
-
-Configuração de build: `minSdk 24`, `targetSdk 36`, Java 17. Testes JVM/Robolectric e AVD cobrem apenas as imagens listadas no relatório da Missão 012. AVD não representa OEMs, operadoras, consumo de bateria, TalkBack com áudio ou comportamento físico de reinicialização. Esses pontos dependem de homologação física autorizada futura.
-
-O filtro deve preservar chamadas e funções essenciais do aparelho. O código não faz chamadas de emergência de teste nem possui regra de bloqueio de tráfego geral.
+O LIBERTA é apoio tecnológico e não substitui acompanhamento médico, psicológico ou atendimento de emergência. Consulte [INSTALACAO.md](INSTALACAO.md) para instalar e [PRIVACIDADE.md](PRIVACIDADE.md) para entender os dados processados.

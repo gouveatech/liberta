@@ -16,7 +16,7 @@ O LIBERTA é uma ferramenta gratuita de apoio para criar uma barreira voluntári
 
 - Android Studio ou Android SDK Platform 36 e Build Tools 36.
 - JDK 17 ou superior.
-- Gradle Wrapper 9.1.0 e Android Gradle Plugin 9.0.1, declarados no projeto.
+- Gradle Wrapper 9.9.3 e Android Gradle Plugin 9.0.1, declarados no projeto.
 - Dependências obtidas dos repositórios oficiais Google Maven, Maven Central e Gradle Plugin Portal.
 - SHA-256 do Wrapper fixado em `gradle/wrapper/gradle-wrapper.properties`; artefatos Gradle verificados por checksums em `gradle/verification-metadata.xml`.
 
@@ -43,7 +43,7 @@ Para compilar a versão release local não assinada e os testes instrumentados:
 .\gradlew.bat --no-daemon --max-workers=1 '-Pkotlin.compiler.execution.strategy=in-process' :app:assembleDebugAndroidTest
 ```
 
-O candidato desta missão identifica-se como `0.5.0-rc.1` (`versionCode 5`). O debug APK está em `app/build/outputs/apk/debug/app-debug.apk`. Sem uma chave de release configurada, o APK release é **não assinado e não pode ser instalado como versão de distribuição**. Veja [assinatura e proteção da chave](docs/ASSINATURA_RELEASE.md).
+**Versão disponível:** 1.0.0 (`versionCode 6`). Baixe o [APK release assinado](https://github.com/gouveatech/liberta/releases/download/v1.0.0/Liberta-v1.0.0.apk), confira o [SHA256SUMS](https://github.com/gouveatech/liberta/releases/download/v1.0.0/SHA256SUMS) e veja a [página oficial](https://gouveatech.dev.br/liberta). O SHA-256 do APK é `6AC2750FBEE22804EF4FA39B8C25AFA4D132AE91B9D88BACC6B54860F1E48A6F`.
 
 ## Instalação e uso
 
@@ -55,7 +55,7 @@ Esta versão filtra nomes vistos em consultas DNS convencionais que passam pela 
 
 Em aparelhos Android convencionais, o sistema e a pessoa proprietária ainda podem parar a VPN, limpar os dados ou desinstalar o aplicativo. PIN e espera de reflexão são barreiras internas à interface, não controles administrativos do Android. Lockdown (“Bloquear conexões sem VPN”) permanece desaconselhado porque este filtro não transporta todo o tráfego.
 
-Leia a [matriz de limitações](docs/LIMITACOES.md), a [minuta de privacidade](docs/PRIVACIDADE_MINUTA.md) e o [relatório da Missão 012](docs/RELATORIO_MISSAO_012.md). O projeto continua candidato local; documentação, chave, política pública, revisão de loja e homologação física ainda exigem decisões e evidências próprias.
+Leia a [matriz de limitações](docs/LIMITACOES.md), a [política de privacidade](docs/PRIVACIDADE.md) ou sua [versão em inglês](docs/PRIVACY_POLICY.md). A política também está publicada em https://gouveatech.dev.br/liberta/privacidade.
 
 ## Apoio
 
@@ -65,6 +65,6 @@ A tela Ajuda e recuperação aponta para a orientação oficial do [Ministério 
 
 O código próprio está preparado sob a **PolyForm Noncommercial License 1.0.0**, em modelo source-available não comercial. A licença não é aprovada pela OSI como open source e não concede licença comercial a terceiros. O aviso de copyright está em [COPYRIGHT.md](COPYRIGHT.md). Bibliotecas e listas externas continuam sob suas próprias licenças, descritas em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e preservadas em [docs/licenses](docs/licenses/).
 
-A minuta MIT foi rejeitada pelo proprietário e não se aplica ao projeto; veja [registro da decisão](docs/LICENCA_MIT_MINUTA.md). A política de privacidade está em minuta para aprovação em português e inglês; os e-mails e a URL previstos ainda não foram confirmados como operacionais. Não há publicação do repositório, release ou APK nesta etapa.
+A versão pública está em https://github.com/gouveatech/liberta. Consulte [LICENSE](LICENSE), [COPYRIGHT.md](COPYRIGHT.md) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) para os avisos e termos de licenciamento.
 
 Consulte [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) e [docs/DISTRIBUICAO.md](docs/DISTRIBUICAO.md).

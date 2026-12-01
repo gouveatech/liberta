@@ -1,6 +1,13 @@
 # Changelog
 
-Changes are recorded per local mission. This file does not announce a public release.
+Changes are recorded by release.
+
+## 1.0.0 — 2026-12-01
+
+- First public release of LIBERTA for Android (`versionCode 6`).
+- Published signed APK, SHA-256 checksum, source code, and official product page.
+- Published Portuguese and English privacy policies.
+- Preserved the noncommercial license for original code and the separate licenses of third-party components.
 
 ## 0.5.0-rc.1 — local candidate, not published
 

@@ -1,34 +1,26 @@
 # Instalação e atualização
 
+## Instalação oficial
+
+1. Baixe o APK v1.0.0 na [página oficial](https://gouveatech.dev.br/liberta) ou na [GitHub Release](https://github.com/gouveatech/liberta/releases/tag/v1.0.0).
+2. Confira o SHA-256 publicado em [SHA256SUMS](https://github.com/gouveatech/liberta/releases/download/v1.0.0/SHA256SUMS).
+3. Abra o APK e, se o Android solicitar, autorize temporariamente a instalação para o aplicativo de origem escolhido. Depois da instalação, você pode remover essa autorização nas configurações do Android.
+4. Ao abrir o LIBERTA, escolha se deseja ativar a proteção e autorize separadamente a VPN no diálogo do Android.
+
+O LIBERTA requer Android 7.0 ou superior. A autorização da VPN é técnica e não impede você de controlar o aparelho. A proteção cobre consultas DNS convencionais que passam pela VPN; consulte [limitações técnicas](LIMITACOES.md).
+
+## Atualizações
+
+Instale atualizações obtidas pela página oficial ou pelo GitHub da GouveaTech. Para atualizar o aplicativo existente, o pacote precisa manter a assinatura oficial. Confira a versão e o SHA-256 em cada release. Não instale APKs de fontes não oficiais.
+
 ## Para desenvolvimento e homologação privada
 
-Requisitos: Windows PowerShell ou Android Studio, JDK 17+, Android SDK Platform/Build Tools 36 e Gradle Wrapper 9.1.0 do projeto.
+Requisitos: Windows PowerShell ou Android Studio, JDK 17+, Android SDK Platform/Build Tools 36 e Gradle Wrapper 9.9.3 do projeto.
 
 ```powershell
 $env:ANDROID_HOME = 'C:\caminho\para\Android\Sdk'
 $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 $env:ANDROID_USER_HOME = Join-Path $PWD '.android-user'
 $env:GRADLE_USER_HOME = Join-Path $PWD '.gradle-home'
-.\gradlew.bat --no-daemon --max-workers=1 '-Pkotlin.compiler.execution.strategy=in-process' :app:testDebugUnitTest
 .\gradlew.bat --no-daemon --max-workers=1 '-Pkotlin.compiler.execution.strategy=in-process' :app:assembleDebug
 ```
-
-O APK debug local fica em `app/build/outputs/apk/debug/app-debug.apk`. Para instalar em AVD autorizado de homologação:
-
-```powershell
-& "$env:ANDROID_HOME\platform-tools\adb.exe" install -r "app\build\outputs\apk\debug\app-debug.apk"
-```
-
-Não use `adb uninstall` para resolver incompatibilidade de certificado sem preservar os dados da instalação. Builds debug que precisam atualizar o mesmo perfil precisam da mesma chave debug local; mantenha `.android-user/` privada e fora do Git.
-
-## Para distribuição futura
-
-Ainda não há download oficial. Uma distribuição só poderá ser ativada depois de aprovados licença, política de privacidade pública, canais de apoio e chave de produção. Após essa decisão:
-
-1. Produza `assembleRelease` com uma chave exclusiva protegida conforme [ASSINATURA_RELEASE.md](ASSINATURA_RELEASE.md).
-2. Verifique assinatura, pacote, `versionCode`, tamanho e SHA-256 do APK.
-3. Publique a soma SHA-256 junto do artefato em um canal oficial controlado pela GouveaTech.
-4. Instruções ao público devem explicar que a instalação de APK fora da Play requer consentimento do Android para aquela fonte e pode ser atualizada somente por pacote com o mesmo certificado.
-5. Atualizações futuras devem usar `versionCode` maior, assinatura idêntica e URL oficial. Não encaminhe APK por links temporários ou canais de terceiros.
-
-Nenhuma etapa acima foi publicada nesta missão. O formato planejado para uma release está em [.github/release.yml](../.github/release.yml) e no roteiro [DISTRIBUICAO.md](DISTRIBUICAO.md).
